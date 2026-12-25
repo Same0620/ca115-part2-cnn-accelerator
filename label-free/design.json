@@ -1,0 +1,50 @@
+{
+ "cpu": {
+  "width": 4,
+  "issue_width": 3,
+  "rob": 32,
+  "iq": 20,
+  "lq": 12,
+  "sq": 12,
+  "int_regs": 80,
+  "int_alu": 3,
+  "int_mult": 1,
+  "fp_unit": 1,
+  "mem_ports": 1,
+  "bp_type": "tournament",
+  "bp_entries": 256,
+  "btb_entries": 64
+ },
+ "l1i": {
+  "size_kB": 4,
+  "assoc": 1
+ },
+ "l1d": {
+  "size_kB": 2,
+  "assoc": 1,
+  "mshrs": 12,
+  "prefetcher": "none",
+  "pf_degree": 4
+ },
+ "l2": {
+  "size_kB": 0,
+  "assoc": 8,
+  "mshrs": 8,
+  "prefetcher": "none",
+  "pf_degree": 4
+ },
+ "acc": {
+  "tile": {
+   "TM": 6,
+   "TN": 6,
+   "TK": 622
+  },
+  "spm_ports": {
+   "A": 2,
+   "B": 2,
+   "C": 1
+  },
+  "dma_buffer": 1024,
+  "dma_max_req": 64
+ }
+}

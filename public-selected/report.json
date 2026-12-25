@@ -1,0 +1,102 @@
+{
+ "id": "submission_H3sel_full_s1_65488",
+ "seed": 1,
+ "mode": "full",
+ "design": {
+  "cpu": {
+   "width": 4,
+   "issue_width": 3,
+   "rob": 32,
+   "iq": 20,
+   "lq": 12,
+   "sq": 12,
+   "int_regs": 80,
+   "int_alu": 3,
+   "int_mult": 1,
+   "fp_unit": 1,
+   "mem_ports": 1,
+   "bp_type": "tournament",
+   "bp_entries": 256,
+   "btb_entries": 64
+  },
+  "l1i": {
+   "size_kB": 4,
+   "assoc": 1
+  },
+  "l1d": {
+   "size_kB": 2,
+   "assoc": 1,
+   "mshrs": 11,
+   "prefetcher": "none",
+   "pf_degree": 4
+  },
+  "l2": {
+   "size_kB": 0,
+   "assoc": 8,
+   "mshrs": 8,
+   "prefetcher": "none",
+   "pf_degree": 4
+  },
+  "acc": {
+   "tile": {
+    "TM": 6,
+    "TN": 6,
+    "TK": 622
+   },
+   "spm_ports": {
+    "A": 2,
+    "B": 2,
+    "C": 1
+   },
+   "dma_buffer": 1024,
+   "dma_max_req": 64
+  }
+ },
+ "kernel_text_bytes": 9128,
+ "kernel_init_data_bytes": 952,
+ "datapath_ops": {
+  "fp": 0,
+  "int_other": 230,
+  "int_mul_by_width": {}
+ },
+ "area_mm2": 0.8278,
+ "cache_latency_cycles": {
+  "l1i": 2,
+  "l1d": 2
+ },
+ "area_breakdown_mm2": {
+  "cpu.rob": 0.0652,
+  "cpu.int_regs": 0.06,
+  "cpu.fp_regs": 0.1052,
+  "cpu.iq": 0.0538,
+  "cpu.lq": 0.0106,
+  "cpu.sq": 0.0106,
+  "cpu.units": 0.0221,
+  "cpu.branch_predictor": 0.0036,
+  "l1i.array": 0.0325,
+  "l1d.array": 0.0276,
+  "l1d.mshrs": 0.014,
+  "l1d.prefetcher": 0.0,
+  "acc.spm_A": 0.0745,
+  "acc.spm_B": 0.0745,
+  "acc.spm_C": 0.0012,
+  "acc.dma": 0.0246,
+  "acc.datapath_fp": 0.0,
+  "acc.datapath_int": 0.046,
+  "acc.address_mux_convert": 0.0187,
+  "acc.registers": 0.1831
+ },
+ "accuracy": 0.9858,
+ "ref_accuracy": 0.9857,
+ "dacc_pp": 0.0,
+ "logit_rel_rmse": 0.101,
+ "sim_host_s": 381,
+ "prepare_ms": 0.10937,
+ "forward_ms": 0.03212,
+ "t_img_ms": 0.002691,
+ "sim_vs_host": "160/160 bit-exact, max rel diff 0.0e+00",
+ "metric": 0.004919,
+ "threshold_points_of_40": 40,
+ "status": "ok",
+ "grader_wall_s": 412.9
+}
