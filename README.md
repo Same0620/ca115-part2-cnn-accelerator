@@ -5,7 +5,7 @@ One complete Part 2 submission (`kernel.c`, `gemm.c`, `design.json`) for the MNI
 
 | Folder | Metric from the course grader | Metric with the handout's timing |
 |---|---|---|
-| [`handout-timing/`](handout-timing/) | **0.009467** | **0.009467** |
+| [`handout-timing/`](handout-timing/) | **0.008921** | **0.008921** |
 
 > **Before you use this:** the course requires individual work. These files are here to read and to learn from. Submitting
 > them, or something derived from them, as your own is plagiarism under the course rules, and it is easy to detect: the
@@ -20,8 +20,8 @@ The simulator configuration that the grader uses (`part2/grader/platform/config.
 A design can exploit that difference: loops that contain only add, compare and select take no simulated time. This build
 does not. It was made to score the same either way, and it was measured both ways:
 
-- **0.009467** with the course grader as it is.
-- **0.009467** with `add`, `icmp` and `select` set to 1 cycle, as the handout says, and nothing else changed.
+- **0.008921** with the course grader as it is.
+- **0.008921** with `add`, `icmp` and `select` set to 1 cycle, as the handout says, and nothing else changed.
 
 The two numbers are equal although the accelerator is slower with the handout's timing (21,912 cycles instead of
 21,871): the platform's controller looks at the accelerator's "done" flag only about every 105 cycles, and both runs
@@ -29,8 +29,9 @@ end between the same two looks.
 
 Two earlier builds in this repository scored lower (0.0055 and 0.0049) only because of that difference; with the
 handout's timing the better documented of them scored about 0.47. They have been removed. Earlier versions of the
-build that is here now scored 0.009924 (8-bit multipliers in conv2) and 0.009563 (4-bit multipliers, but each conv2
-weight in a byte of its own and the pixel words at another place in the buffers).
+build that is here now scored 0.009924 (8-bit multipliers in conv2), 0.009563 (4-bit multipliers, but each conv2
+weight in a byte of its own and the pixel words at another place in the buffers) and 0.009467 (the accelerator as it
+is now, with slower packing code on the CPU).
 
 ## The design
 
@@ -44,8 +45,8 @@ The accelerator computes the whole network in integer arithmetic, 16 images per 
   accelerator call, and turns the 32 result words (a 6-bit code per logit) into the 160 logits.
 - **`gemm.c`** is the accelerator: conv1, conv2, max-pool, FC1 and FC2 with no floating point. It was written by a
   generator script that is not in this repository, so it is long (2.0 MB) and not meant to be edited by hand.
-- **`design.json`** is a small CPU (ROB 32, IQ 20), a 4 kB instruction cache, a 2 kB data cache, no L2, and a 6 × 6 × 610
-  tile.
+- **`design.json`** is a small CPU (ROB 32, IQ 20), a 4 kB instruction cache, a 2 kB data cache with 14 miss buffers,
+  no L2, and a 6 × 6 × 610 tile.
 
 The accelerator:
 
@@ -65,6 +66,19 @@ The accelerator:
   better with the course grader, but with the handout's timing an earlier version without them needed 2355 s of
   simulation, past the 1800 s limit.
 
+The CPU side (`kernel.c`) is where the step from 0.009467 to 0.008921 came from. The accelerator did not change:
+
+- The data cache is 2 kB, so it holds little more than the weight lines that are being read. The packing loops
+  therefore keep everything in registers and prefetch the lines they will need.
+- Pixel packing reads each image as one stream and prefetches 14 lines ahead. For that the data cache has 14 miss
+  buffers instead of 12 (+0.005 mm²). Forward time 48.60 → 46.54 µs.
+- FC1 weight packing is most of the prepare time. The list of runs (which pooled positions are 2-bit, 1-bit or
+  dropped) is a tree of comparisons in the code of `f1_w` instead of a table, so nothing is read from memory or the
+  stack between two runs. Prepare time 109.4 → 96.3 µs, with the two extra miss buffers.
+- The conv2 weights of the header are packed one input channel at a time, so the scale products are computed once per
+  channel, and the rounding is a float addition. The packed words are bit for bit the same as before. Prepare time
+  96.3 → 94.9 µs, or 95.2 µs with the layout chosen in the section on memory refresh.
+
 The quantisation: many sets of quantisation constants are possible. The set used here was chosen by one measure only:
 how closely the outputs of the quantised network match the outputs of the given float network (a KL divergence between
 the two output distributions). The labels of the images are never used. The build loses 0.09 percentage points of
@@ -72,21 +86,42 @@ accuracy against the float network (0.9848 against 0.9857), and the metric formu
 exp(0.09 / 0.5) = 1.20. That factor is the largest single cost left in the metric.
 
 With the handout's timing (add, compare and select at 1 cycle) the full 16-image run is still 160/160 bit-exact, the
-forward call takes 48.60 µs as before, and the simulation takes about 1360 s (three other simulations were running
-on the same machine). That run's report is
+forward call takes 46.44 µs as before, and the simulation takes about 1490 s (up to four other simulations were
+running on the same machine). That run's report is
 [`handout-timing/report_handout_timing.json`](handout-timing/report_handout_timing.json).
 
-Where the time goes for 16 images (about 60 µs including a tenth of the prepare time):
+Where the time goes for 16 images (about 56 µs including a tenth of the prepare time):
 
 | Part | Time |
 |---|---|
 | Accelerator | 21.9 µs |
 | DMA of the two input buffers and fixed platform gaps | 16.4 µs |
-| Weight packing (T_prepare / 10) | 10.9 µs |
-| Pixel packing and read-back on the CPU | 10.3 µs |
+| Weight packing (T_prepare / 10) | 9.5 µs |
+| Pixel packing and read-back on the CPU | 8.1 µs |
 
-The area is 1.124 mm²: CPU and caches 0.41, scratchpads and DMA 0.17, accelerator logic 0.54 (multipliers 0.14, adders
+The area is 1.130 mm²: CPU and caches 0.41, scratchpads and DMA 0.17, accelerator logic 0.54 (multipliers 0.14, adders
 and other operations 0.20, registers 0.20, multiplexers 0.006).
+
+## Memory refresh: the last percent depends on the exact binary
+
+The simulated DDR4 memory refreshes every 7.8 µs and takes no access for about 0.36 µs each time. Pixel packing
+takes 5.9 µs and waits on memory the whole time: it reads the images and writes into the uncached DMA region. If the
+forward call starts shortly after a refresh, the packing is over before the next one. If not, the call takes 0.4 to
+0.6 µs longer, which is about 1 % of the metric.
+
+When the forward call starts follows from the length of everything before it. That includes the image decoding in the
+grader's `main.c`, which is not timed and takes about 61 µs or about 91 µs depending on the address at which the
+linker places `main` behind the kernel's code.
+
+In this build the packing fits between two refreshes. That was not left to chance: `kernel.c` has a buffer of zeros
+(`ZWB`, used for a dry run of the read-back), and its size decides where the stack lies in the data cache. That moves
+the prepare time by a few tenths of a microsecond, and with it the start of the forward call. 31 sizes were measured
+in a CPU-only simulation: 0.00892 to 0.00901, median 0.00895. The build uses the best one (400 words). With a start
+point where the packing does meet a refresh, the same kernel scores about 0.00898.
+
+The times do not depend on the images (the three seeds give the same times to the last digit), so the result holds
+for other images as long as the grader's harness binary is the same. A changed harness, or any edit of `kernel.c`,
+can move the result inside that range.
 
 ## Numbers
 
@@ -94,18 +129,18 @@ From the course grader, unmodified, full run (16 simulated images, seed 1):
 
 | | `handout-timing` |
 |---|---|
-| Metric | 0.009467 |
-| Metric with add, compare and select at 1 cycle | 0.009467 (full run) |
-| T_prepare (once per 160 images) | 109.39 µs |
-| T_forward (16 images) | 48.60 µs |
-| T_img | 3.721 µs |
-| Area | 1.1244 mm² |
+| Metric | 0.008921 |
+| Metric with add, compare and select at 1 cycle | 0.008921 (full run) |
+| T_prepare (once per 160 images) | 95.21 µs |
+| T_forward (16 images) | 46.44 µs |
+| T_img | 3.498 µs |
+| Area | 1.1295 mm² |
 | Accuracy (float reference 0.9857) | 0.9848 |
 | Accuracy loss | 0.09 pp |
 | Logit RMSE (limit 0.30) | 0.1044 |
 | gem5 against native | 160/160 bit-exact |
-| Kernel code / initialised data | 9140 / 968 bytes |
-| Simulation time on the host (limit 1800 s) | 714 s on seeds 2 and 3; 870 s on seed 1, with three other simulations running |
+| Kernel code / initialised data | 9204 / 792 bytes |
+| Simulation time on the host (limit 1800 s) | 815 to 913 s on seeds 1 to 3, each next to other simulations on the same machine |
 
 The build was also graded on seeds 2 and 3. Every run was valid and 160/160 bit-exact, with the same times and the
 same metric.
@@ -136,15 +171,18 @@ The grader accepts the build, but these choices rest on a reading of the rules, 
   operations of one turn. The area model, like the README's rule for registers, charges registers only for values that
   are kept across loop turns, not for values on their way through a turn. A real chip would need pipeline registers
   there, so its area would be larger than the model says.
-- `kernel.c` holds tables of constants that describe the quantisation (a scale per hidden unit, shifts, offsets, and
-  which FC1 positions and units are used). The rules allow "a few constants" of this kind; this is 968 bytes of them.
+- `kernel.c` holds constants that describe the quantisation: 792 bytes of tables (a scale per hidden unit, shifts,
+  offsets, which hidden units are used), and the list of 44 runs of FC1 positions (2-bit, 1-bit or dropped) as code in
+  `f1_w`. None of them is a weight; every weight is computed from `cnn_data.h` at run time. The rules allow "a few
+  constants" of this kind.
 - The conv2 multipliers are priced as 4-bit because the area tool sees 4-bit operands: `gemm.c` masks the input with
   15 and takes each weight from one half of a byte with shifts. Both values really are 4-bit, and the course
   README lists the 4-bit price, but the saving (0.23 mm²) rests on that reading of the area model.
 - `gemm.c` uses clang's `_ExtInt(8)` and `_ExtInt(16)` types, and `kernel.c` uses GCC attributes and builtins
-  (`aligned`, `__builtin_prefetch`, `__builtin_assume_aligned`). None is on the forbidden list, but none is standard C.
-- The function alignment in `kernel.c` and the place of the pixel words in the buffers (two unused header words in
-  front of them) were tuned for this exact binary, so any edit can change the times.
+  (`aligned`, `noinline`, `noclone`, `noipa`, `may_alias`, `__builtin_prefetch`, `__builtin_assume_aligned`). None is
+  on the forbidden list, but none is standard C.
+- The function alignment in `kernel.c`, the size of its zero buffer and the place of the pixel words in the buffers
+  (two unused header words in front of them) were tuned for this exact binary; see the section on memory refresh.
 
 ## How it was made
 

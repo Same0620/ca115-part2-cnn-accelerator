@@ -22,7 +22,7 @@
  "l1d": {
   "size_kB": 2,
   "assoc": 1,
-  "mshrs": 12,
+  "mshrs": 14,
   "prefetcher": "none",
   "pf_degree": 4
  },
