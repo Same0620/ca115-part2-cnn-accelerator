@@ -1,5 +1,5 @@
 {
- "id": "submission_Q1_h_full_s1_22673",
+ "id": "submission_Q3_h_full_s1_5237",
  "seed": 1,
  "mode": "full",
  "design": {
@@ -41,7 +41,7 @@
    "tile": {
     "TM": 6,
     "TN": 6,
-    "TK": 622
+    "TK": 610
    },
    "spm_ports": {
     "A": 2,
@@ -64,7 +64,7 @@
    "32": 1
   }
  },
- "area_mm2": 1.1295,
+ "area_mm2": 1.1244,
  "cache_latency_cycles": {
   "l1i": 2,
   "l1d": 2
@@ -82,26 +82,26 @@
   "l1d.array": 0.0276,
   "l1d.mshrs": 0.0166,
   "l1d.prefetcher": 0.0,
-  "acc.spm_A": 0.0745,
-  "acc.spm_B": 0.0745,
+  "acc.spm_A": 0.0732,
+  "acc.spm_B": 0.0732,
   "acc.spm_C": 0.0012,
   "acc.dma": 0.0246,
   "acc.datapath_fp": 0.0,
   "acc.datapath_int": 0.3402,
   "acc.address_mux_convert": 0.0061,
-  "acc.registers": 0.2005
+  "acc.registers": 0.1979
  },
  "accuracy": 0.9848,
  "ref_accuracy": 0.9857,
  "dacc_pp": 0.09,
  "logit_rel_rmse": 0.1044,
- "sim_host_s": 1279,
- "prepare_ms": 0.10937,
- "forward_ms": 0.04906,
- "t_img_ms": 0.00375,
+ "sim_host_s": 1363,
+ "prepare_ms": 0.10939,
+ "forward_ms": 0.0486,
+ "t_img_ms": 0.003721,
  "sim_vs_host": "160/160 bit-exact, max rel diff 0.0e+00",
- "metric": 0.009563,
+ "metric": 0.009467,
  "threshold_points_of_40": 40,
  "status": "ok",
- "grader_wall_s": 1315.2
+ "grader_wall_s": 1402.8
 }

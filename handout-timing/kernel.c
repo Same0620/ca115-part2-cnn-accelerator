@@ -10,18 +10,18 @@
 #include "acc_api.h"
 
 /* ---- accelerator buffers: uint32 words in the DMA region ----
-     A = [ header words 0..163 | PA: 704 pixel words (bands 0, 2, 4, 6) | FA: 2860 FC1 words | 4 x 0 ]
-     B = [ header words 164..503 | PB: 528 pixel words (bands 1, 3, 5) | FB: 2860 FC1 words | 4 x 0 ]
+     A = [ header words 0..92 | PA: 704 pixel words (bands 0, 2, 4, 6) | FA: 2860 FC1 words | 3 x 0 ]
+     B = [ header words 93..361 | PB: 528 pixel words (bands 1, 3, 5) | FB: 2860 FC1 words | 3 x 0 ]
      C = 32 result words (2 per image) */
-#define NW 3732
+#define NW 3660
 #define BUF_A ((uint32_t *)DMA_REGION_BASE)
-#define BUF_B (BUF_A + 3744)                /* 64-byte aligned: the DMA reads whole 64-byte requests */
-#define BUF_C (BUF_A + 2 * 3744)
-#define NHA 164                         /* header words in A; the rest of the header is at the start of B */
-#define PXA (BUF_A + 164)
-#define PXB (BUF_B + 340)
-#define F1A (BUF_A + 868)
-#define F1B (BUF_B + 868)
+#define BUF_B (BUF_A + 3664)                /* 64-byte aligned: the DMA reads whole 64-byte requests */
+#define BUF_C (BUF_A + 2 * 3664)
+#define NHA 93                         /* header words in A; the rest of the header is at the start of B */
+#define PXA (BUF_A + 93)
+#define PXB (BUF_B + 269)
+#define F1A (BUF_A + 797)
+#define F1B (BUF_B + 797)
 
 static inline uint32_t fb(const float *p) { uint32_t u; memcpy(&u, __builtin_assume_aligned(p, 4), 4); return u; }
 static inline uint32_t relu(int32_t x) { return (uint32_t)(x & ~(x >> 31)); }
@@ -303,7 +303,7 @@ static void f1(void) {
     }
     R[44].s = 0; R[44].e = 0; R[44].x = 0; R[44].m = 0;
     f1_w(R);
-    for (int i = 2860; i < 2864; i++) { F1A[i] = 0; F1B[i] = 0; }       /* padding up to NW */
+    for (int i = 2860; i < 2863; i++) { F1A[i] = 0; F1B[i] = 0; }       /* padding up to NW */
 }
 
 /* rnd(x) = floor(x + 0.5f), the sum rounded to float first. (double)t + 2^20 is exact, so the cast is an exact floor. */
@@ -314,8 +314,8 @@ static inline float ff(const float *p) { float v; memcpy(&v, p, 4); return v; } 
 static inline uint32_t q1(float x) { return (uint32_t)clampi(rnd(x), W1LO, W1HI); }       /* a conv1 weight */
 static inline uint32_t q2(float x) { return (uint32_t)clampi(rnd(x), W2LO, W2HI); }       /* a conv2 weight */
 
-/* ---- header words 215..502: conv2 weights as bytes. Row r = tap * 8 + input channel (one cache line of W2), 4 words
-        per row; word m holds the outputs 4m, 4m+2, 4m+1, 4m+3 (byte 0..3), each weight << 4 as a signed byte (the accelerator multiplies with the upper 4 bits).
+/* ---- header words 215..358: conv2 weights as 4-bit fields. Row r = tap * 8 + input channel (one cache line of W2), 2 words
+        per row; word m holds the outputs 8m .. 8m+7 (output 8m in the low bits), each weight in two's complement (the accelerator sign-extends the field).
         The scale of W2[r][o] is RA[c] * RO[o] (one float multiply); RO[] has 8 different values, so there are 8 products
         per row (p0 ..). The loop body is straight-line code without table accesses. ---- */
 /* qz(x, c, R) = clamp(floor(x + 0.5) - lo, 0, R) with c = 0.5 - lo: the sum is exact in double; the conversion
@@ -323,21 +323,21 @@ static inline uint32_t q2(float x) { return (uint32_t)clampi(rnd(x), W2LO, W2HI)
    (floor(x + 0.5) here is the exact sum; it differs from rnd(), which rounds the sum to float first, only for the
    single float just below 0.5.) */
 static inline uint32_t qz(float x, double c, int32_t R) { int32_t v = (int32_t)((double)x + c); if (v < 0) v = 0; return (uint32_t)(v > R ? R : v); }
-#define W2B(o, p) (qz(ff(w + (o)) * (p), 0.5 - W2LO, W2HI - W2LO) << 4)      /* (weight - W2LO) << 4 = (weight << 4) + 128 */
+#define W2B(o, p) qz(ff(w + (o)) * (p), 0.5 - W2LO, W2HI - W2LO)             /* weight - W2LO = weight + 8: 0..15 */
 static __attribute__((noinline)) void hdr_w2(void) {
     const float *w = W2;
-    uint32_t *d = BUF_B + 51;
+    uint32_t *d = BUF_B + 122;
     for (int r = 0; r < 72; r++) {
         const float ra = RA[r & 7], p0 = ra * 103.826637f, p1 = ra * 138.435516f, p2 = ra * 124.591965f, p3 = ra * 155.739944f, p4 = ra * 113.265419f, p5 = ra * 166.12262f, p6 = ra * 95.8399734f, p7 = ra * 191.679947f;
         __builtin_prefetch(w + 48);
-        d[0] = ((W2B(0, p0)) | (W2B(2, p2) << 8) | (W2B(1, p1) << 16) | (W2B(3, p1) << 24)) ^ 0x80808080u;
-        d[1] = ((W2B(4, p3)) | (W2B(6, p5) << 8) | (W2B(5, p4) << 16) | (W2B(7, p1) << 24)) ^ 0x80808080u;
-        d[2] = ((W2B(8, p1)) | (W2B(10, p7) << 8) | (W2B(9, p6) << 16) | (W2B(11, p4) << 24)) ^ 0x80808080u;
-        d[3] = ((W2B(12, p2)) | (W2B(14, p4) << 8) | (W2B(13, p2) << 16) | (W2B(15, p1) << 24)) ^ 0x80808080u;
-        d += 4;
+        d[0] = ((W2B(0, p0)) | (W2B(1, p1) << 4) | (W2B(2, p2) << 8) | (W2B(3, p1) << 12) | (W2B(4, p3) << 16) | (W2B(5, p4) << 20) | (W2B(6, p5) << 24) | (W2B(7, p1) << 28)) ^ 0x88888888u;
+        d[1] = ((W2B(8, p1)) | (W2B(9, p6) << 4) | (W2B(10, p7) << 8) | (W2B(11, p4) << 12) | (W2B(12, p2) << 16) | (W2B(13, p2) << 20) | (W2B(14, p4) << 24) | (W2B(15, p1) << 28)) ^ 0x88888888u;
+        d += 2;
         w += 16;
     }
-    BUF_B[339] = 0;
+    BUF_B[266] = 0;
+    BUF_B[267] = 0;
+    BUF_B[268] = 0;
 }
 
 /* biases: rounding offset of the output shift added, scaled like the weights, plus the bias of the unsigned field */
@@ -389,12 +389,12 @@ static __attribute__((noinline)) void hdr_f2w(int u, int ue, uint32_t *d) {
     } while (u < ue);
 }
 static __attribute__((noinline)) void hdr_f2(void) {
-    uint32_t *d = BUF_B + 41;
+    uint32_t *d = BUF_B + 112;
     uint32_t t[5];                          /* the pair of units whose words lie in A and in B */
-    hdr_f2w(0, 34, BUF_A + 75);
-    hdr_f2w(34, 36, t);
-    BUF_A[160] = t[0]; BUF_A[161] = t[1]; BUF_A[162] = t[2]; BUF_A[163] = t[3]; BUF_B[0] = t[4];
-    hdr_f2w(36, 52, BUF_B + 1);
+    hdr_f2w(0, 6, BUF_A + 75);
+    hdr_f2w(6, 8, t);
+    BUF_A[90] = t[0]; BUF_A[91] = t[1]; BUF_A[92] = t[2]; BUF_B[0] = t[3]; BUF_B[1] = t[4];
+    hdr_f2w(8, 52, BUF_B + 2);
     __builtin_prefetch(W2 + 0); __builtin_prefetch(W2 + 16); __builtin_prefetch(W2 + 32);
     for (int n = 0; n < 10; n++) {
         *d++ = (uint32_t)(rnd(C2[n] * RC2) + 32768);
