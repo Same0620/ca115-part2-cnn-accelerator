@@ -5,7 +5,7 @@ One complete Part 2 submission (`kernel.c`, `gemm.c`, `design.json`) for the MNI
 
 | Folder | Metric from the course grader | Metric with the handout's timing |
 |---|---|---|
-| [`handout-timing/`](handout-timing/) | **0.009924** | **0.009942** |
+| [`handout-timing/`](handout-timing/) | **0.009563** | **0.009563** |
 
 > **Before you use this:** the course requires individual work. These files are here to read and to learn from. Submitting
 > them, or something derived from them, as your own is plagiarism under the course rules, and it is easy to detect: the
@@ -20,11 +20,16 @@ The simulator configuration that the grader uses (`part2/grader/platform/config.
 A design can exploit that difference: loops that contain only add, compare and select take no simulated time. This build
 does not. It was made to score the same either way, and it was measured both ways:
 
-- **0.009924** with the course grader as it is.
-- **0.009942** with `add`, `icmp` and `select` set to 1 cycle, as the handout says, and nothing else changed.
+- **0.009563** with the course grader as it is.
+- **0.009563** with `add`, `icmp` and `select` set to 1 cycle, as the handout says, and nothing else changed.
+
+The two numbers are equal although the accelerator is slower with the handout's timing (21,985 cycles instead of
+21,944): the platform's controller looks at the accelerator's "done" flag only about every 105 cycles, and both runs
+end between the same two looks.
 
 Two earlier builds in this repository scored lower (0.0055 and 0.0049) only because of that difference; with the
-handout's timing the better documented of them scored about 0.47. They have been removed.
+handout's timing the better documented of them scored about 0.47. They have been removed. An earlier version of the
+build that is here now scored 0.009924; it used 8-bit multipliers where this one uses 4-bit ones.
 
 ## The design
 
@@ -42,9 +47,12 @@ The accelerator computes the whole network in integer arithmetic, 16 images per 
 
 The accelerator:
 
-- It has 732 8-bit multipliers and one 32-bit multiplier, 981 other integer operations and 44,446 register bits (the
-  grader's count). conv1 and conv2 use 720 of the multipliers. FC1 needs none, because its weights are the codes ±1, ±2
-  and ±3.
+- It has 576 4-bit multipliers, 156 8-bit multipliers, two 16-bit multipliers and one 32-bit multiplier, 983 other
+  integer operations and 44,558 register bits (the grader's count). conv2 uses the 576 4-bit multipliers: its inputs
+  are 4-bit values (0 to 15) and its weights are 4-bit values (-8 to 7), and the course's area model prices a 4-bit
+  multiplier at a fifth of an 8-bit one. After the max-pool each conv2 channel is rescaled by a small multiplier and a
+  shift (the two 16-bit multipliers). conv1 uses 144 of the 8-bit multipliers. FC1 needs none, because its weights are
+  the codes ±1, ±2 and ±3.
 - It is a pipeline. A new loop turn starts every cycle, and every value that is kept from one turn to the next is
   updated by a single operation, so one turn per cycle also holds when an addition takes a cycle.
 - Each pooled cell of each image takes 8 turns. A turn does conv1 for 2 positions × 8 channels and conv2 for 4 positions
@@ -57,12 +65,12 @@ The accelerator:
 
 The quantisation: many sets of quantisation constants are possible. The set used here was chosen by one measure only:
 how closely the outputs of the quantised network match the outputs of the given float network (a KL divergence between
-the two output distributions). The labels of the images are never used. The build loses 0.06 percentage points of
-accuracy against the float network (0.9851 against 0.9857), and the metric formula turns that into a factor of
-exp(0.06 / 0.5) = 1.13.
+the two output distributions). The labels of the images are never used. The build loses 0.09 percentage points of
+accuracy against the float network (0.9848 against 0.9857), and the metric formula turns that into a factor of
+exp(0.09 / 0.5) = 1.20. That factor is the largest single cost left in the metric.
 
 With the handout's timing (add, compare and select at 1 cycle) the full 16-image run is still 160/160 bit-exact, the
-forward call takes 48.98 µs instead of 48.87 µs, and the simulation takes 946 s. That run's report is
+forward call takes 49.06 µs as before, and the simulation takes about 1200 s. That run's report is
 [`handout-timing/report_handout_timing.json`](handout-timing/report_handout_timing.json).
 
 Where the time goes for 16 images (about 60 µs including a tenth of the prepare time):
@@ -70,12 +78,12 @@ Where the time goes for 16 images (about 60 µs including a tenth of the prepare
 | Part | Time |
 |---|---|
 | Accelerator | 21.9 µs |
-| DMA of the two input buffers and fixed platform gaps | 16.6 µs |
+| DMA of the two input buffers and fixed platform gaps | 16.7 µs |
 | Weight packing (T_prepare / 10) | 10.9 µs |
 | Pixel packing and read-back on the CPU | 10.4 µs |
 
-The area is 1.355 mm²: CPU and caches 0.41, scratchpads and DMA 0.17, accelerator logic 0.77 (multipliers and adders
-0.57, registers 0.20, multiplexers 0.006).
+The area is 1.130 mm²: CPU and caches 0.41, scratchpads and DMA 0.17, accelerator logic 0.55 (multipliers 0.14, adders
+and other operations 0.20, registers 0.20, multiplexers 0.006).
 
 ## Numbers
 
@@ -83,21 +91,21 @@ From the course grader, unmodified, full run (16 simulated images, seed 1):
 
 | | `handout-timing` |
 |---|---|
-| Metric | 0.009924 |
-| Metric with add, compare and select at 1 cycle | 0.009942 (full run) |
-| T_prepare (once per 160 images) | 109.28 µs |
-| T_forward (16 images) | 48.87 µs |
-| T_img | 3.737 µs |
-| Area | 1.3548 mm² |
-| Accuracy (float reference 0.9857) | 0.9851 |
-| Accuracy loss | 0.06 pp |
-| Logit RMSE (limit 0.30) | 0.1002 |
+| Metric | 0.009563 |
+| Metric with add, compare and select at 1 cycle | 0.009563 (full run) |
+| T_prepare (once per 160 images) | 109.37 µs |
+| T_forward (16 images) | 49.06 µs |
+| T_img | 3.750 µs |
+| Area | 1.1295 mm² |
+| Accuracy (float reference 0.9857) | 0.9848 |
+| Accuracy loss | 0.09 pp |
+| Logit RMSE (limit 0.30) | 0.1044 |
 | gem5 against native | 160/160 bit-exact |
-| Kernel code / initialised data | 9140 / 952 bytes |
-| Simulation time on the host (limit 1800 s) | 431 s |
+| Kernel code / initialised data | 9140 / 968 bytes |
+| Simulation time on the host (limit 1800 s) | 554 s |
 
-The build was also graded on seeds 2 to 7. Every run was valid and 160/160 bit-exact, with the same times. The metric
-was 0.009924 on six of the seven seeds and 0.009727 on seed 6, where the accuracy loss is 0.05 points.
+The build was also graded on seeds 2, 3 and 4. Every run was valid and 160/160 bit-exact, with the same times and the
+same metric.
 
 ## How to run it
 
@@ -126,7 +134,10 @@ The grader accepts the build, but these choices rest on a reading of the rules, 
   are kept across loop turns, not for values on their way through a turn. A real chip would need pipeline registers
   there, so its area would be larger than the model says.
 - `kernel.c` holds tables of constants that describe the quantisation (a scale per hidden unit, shifts, offsets, and
-  which FC1 positions and units are used). The rules allow "a few constants" of this kind; this is 952 bytes of them.
+  which FC1 positions and units are used). The rules allow "a few constants" of this kind; this is 968 bytes of them.
+- The conv2 multipliers are priced as 4-bit because the area tool sees 4-bit operands: `gemm.c` masks the input with
+  15 and takes the weight from the upper half of a byte with a shift. Both values really are 4-bit, and the course
+  README lists the 4-bit price, but the saving (0.23 mm²) rests on that reading of the area model.
 - `gemm.c` uses clang's `_ExtInt(8)` and `_ExtInt(16)` types, and `kernel.c` uses GCC attributes and builtins
   (`aligned`, `__builtin_prefetch`, `__builtin_assume_aligned`). None is on the forbidden list, but none is standard C.
 - The function alignment in `kernel.c` was tuned for this exact binary, so any edit can change the times.
