@@ -449,12 +449,12 @@ void gemm() {
         if (jq == (u8x)0) {                                             /* first image of a step */
             u16x ka0, ko0, ka1, ko1;
             switch (((gE) < h0 ? 9 : (uint32_t)mq)) {
-            case 0: ka0 = (u16x)(z16 + (u16x)16320); ko0 = (u16x)8256; ka1 = (u16x)32736; ko1 = (u16x)24672; break;
-            case 1: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)65520; ko1 = (u16x)49200; break;
-            case 2: ka0 = (u16x)65520; ko0 = (u16x)49200; ka1 = (u16x)65520; ko1 = (u16x)32784; break;
-            case 3: ka0 = (u16x)65520; ko0 = (u16x)32784; ka1 = (u16x)65520; ko1 = (u16x)49200; break;
-            case 4: ka0 = (u16x)65520; ko0 = (u16x)49200; ka1 = (u16x)32736; ko1 = (u16x)16416; break;
-            default: ka0 = (u16x)32736; ko0 = (u16x)24672; ka1 = (u16x)16320; ko1 = (u16x)8256; break;
+            case 0: ka0 = (u16x)(z16 + (u16x)7488); ko0 = (u16x)5184; ka1 = (u16x)16352; ko1 = (u16x)15424; break;
+            case 1: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)65520; ko1 = (u16x)50224; break;
+            case 2: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)16368; ko1 = (u16x)8320; break;
+            case 3: ka0 = (u16x)32736; ko0 = (u16x)6144; ka1 = (u16x)65520; ko1 = (u16x)49200; break;
+            case 4: ka0 = (u16x)32736; ko0 = (u16x)24672; ka1 = (u16x)32736; ko1 = (u16x)24672; break;
+            default: ka0 = (u16x)16352; ko0 = (u16x)10720; ka1 = (u16x)15488; ko1 = (u16x)14464; break;
             }
             bool sz = stq == (u8x)0;
             u16x xa0 = sz ? ka0 : ma0, xo0 = sz ? ko0 : mo0, xa1 = sz ? ka1 : ma1, xo1 = sz ? ko1 : mo1;
@@ -1079,58 +1079,58 @@ void gemm() {
                     if (wc == (u8x)0) {                                  /* next unit (from the last to the first): its hidden value */
                         uint32_t uu, qq, ng_1, ng_2, ng_3, ng_4, ng_5, th0;
                         switch (ui) {
-                        case 0: uu = u2_51; qq = qb3_51; ng_1 = 4294967220u; ng_2 = 4294967144u; ng_3 = 4294966992u; ng_4 = 4294966688u; ng_5 = 4294966080u; th0 = 1048614u; break;       /* unit 51: divisor 38 */
-                        case 1: uu = u2_50; qq = qb3_50; ng_1 = 4294967174u; ng_2 = 4294967052u; ng_3 = 4294966808u; ng_4 = 4294966320u; ng_5 = 4294965344u; th0 = 1048637u; break;       /* unit 50: divisor 61 */
-                        case 2: uu = u2_49; qq = qb3_49; ng_1 = 4294967164u; ng_2 = 4294967032u; ng_3 = 4294966768u; ng_4 = 4294966240u; ng_5 = 4294965184u; th0 = 1048642u; break;       /* unit 49: divisor 66 */
-                        case 3: uu = u2_48; qq = qb3_48; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 48: divisor 52 */
-                        case 4: uu = u2_47; qq = qb3_47; ng_1 = 4294967144u; ng_2 = 4294966992u; ng_3 = 4294966688u; ng_4 = 4294966080u; ng_5 = 4294964864u; th0 = 1048652u; break;       /* unit 47: divisor 76 */
+                        case 0: uu = u2_51; qq = qb3_51; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 51: divisor 40 */
+                        case 1: uu = u2_50; qq = qb3_50; ng_1 = 4294967180u; ng_2 = 4294967064u; ng_3 = 4294966832u; ng_4 = 4294966368u; ng_5 = 4294965440u; th0 = 1048634u; break;       /* unit 50: divisor 58 */
+                        case 2: uu = u2_49; qq = qb3_49; ng_1 = 4294967170u; ng_2 = 4294967044u; ng_3 = 4294966792u; ng_4 = 4294966288u; ng_5 = 4294965280u; th0 = 1048639u; break;       /* unit 49: divisor 63 */
+                        case 3: uu = u2_48; qq = qb3_48; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 48: divisor 48 */
+                        case 4: uu = u2_47; qq = qb3_47; ng_1 = 4294967152u; ng_2 = 4294967008u; ng_3 = 4294966720u; ng_4 = 4294966144u; ng_5 = 4294964992u; th0 = 1048648u; break;       /* unit 47: divisor 72 */
                         case 5: uu = u2_46; qq = qb3_46; ng_1 = 4294967218u; ng_2 = 4294967140u; ng_3 = 4294966984u; ng_4 = 4294966672u; ng_5 = 4294966048u; th0 = 1048615u; break;       /* unit 46: divisor 39 */
-                        case 6: uu = u2_45; qq = qb3_45; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 45: divisor 50 */
-                        case 7: uu = u2_44; qq = qb3_44; ng_1 = 4294967186u; ng_2 = 4294967076u; ng_3 = 4294966856u; ng_4 = 4294966416u; ng_5 = 4294965536u; th0 = 1048631u; break;       /* unit 44: divisor 55 */
-                        case 8: uu = u2_43; qq = qb3_43; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 43: divisor 47 */
-                        case 9: uu = u2_42; qq = qb3_42; ng_1 = 4294967166u; ng_2 = 4294967036u; ng_3 = 4294966776u; ng_4 = 4294966256u; ng_5 = 4294965216u; th0 = 1048641u; break;       /* unit 42: divisor 65 */
-                        case 10: uu = u2_41; qq = qb3_41; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 41: divisor 50 */
-                        case 11: uu = u2_40; qq = qb3_40; ng_1 = 4294967226u; ng_2 = 4294967156u; ng_3 = 4294967016u; ng_4 = 4294966736u; ng_5 = 4294966176u; th0 = 1048611u; break;       /* unit 40: divisor 35 */
-                        case 12: uu = u2_39; qq = qb3_39; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 39: divisor 47 */
-                        case 13: uu = u2_38; qq = qb3_38; ng_1 = 4294967164u; ng_2 = 4294967032u; ng_3 = 4294966768u; ng_4 = 4294966240u; ng_5 = 4294965184u; th0 = 1048642u; break;       /* unit 38: divisor 66 */
-                        case 14: uu = u2_37; qq = qb3_37; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 37: divisor 54 */
-                        case 15: uu = u2_36; qq = qb3_36; ng_1 = 4294967142u; ng_2 = 4294966988u; ng_3 = 4294966680u; ng_4 = 4294966064u; ng_5 = 4294964832u; th0 = 1048653u; break;       /* unit 36: divisor 77 */
+                        case 6: uu = u2_45; qq = qb3_45; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 45: divisor 44 */
+                        case 7: uu = u2_44; qq = qb3_44; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 44: divisor 54 */
+                        case 8: uu = u2_43; qq = qb3_43; ng_1 = 4294967206u; ng_2 = 4294967116u; ng_3 = 4294966936u; ng_4 = 4294966576u; ng_5 = 4294965856u; th0 = 1048621u; break;       /* unit 43: divisor 45 */
+                        case 9: uu = u2_42; qq = qb3_42; ng_1 = 4294967162u; ng_2 = 4294967028u; ng_3 = 4294966760u; ng_4 = 4294966224u; ng_5 = 4294965152u; th0 = 1048643u; break;       /* unit 42: divisor 67 */
+                        case 10: uu = u2_41; qq = qb3_41; ng_1 = 4294967204u; ng_2 = 4294967112u; ng_3 = 4294966928u; ng_4 = 4294966560u; ng_5 = 4294965824u; th0 = 1048622u; break;       /* unit 41: divisor 46 */
+                        case 11: uu = u2_40; qq = qb3_40; ng_1 = 4294967222u; ng_2 = 4294967148u; ng_3 = 4294967000u; ng_4 = 4294966704u; ng_5 = 4294966112u; th0 = 1048613u; break;       /* unit 40: divisor 37 */
+                        case 12: uu = u2_39; qq = qb3_39; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 39: divisor 52 */
+                        case 13: uu = u2_38; qq = qb3_38; ng_1 = 4294967174u; ng_2 = 4294967052u; ng_3 = 4294966808u; ng_4 = 4294966320u; ng_5 = 4294965344u; th0 = 1048637u; break;       /* unit 38: divisor 61 */
+                        case 14: uu = u2_37; qq = qb3_37; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 37: divisor 50 */
+                        case 15: uu = u2_36; qq = qb3_36; ng_1 = 4294967144u; ng_2 = 4294966992u; ng_3 = 4294966688u; ng_4 = 4294966080u; ng_5 = 4294964864u; th0 = 1048652u; break;       /* unit 36: divisor 76 */
                         case 16: uu = u2_35; qq = qb3_35; ng_1 = 4294967204u; ng_2 = 4294967112u; ng_3 = 4294966928u; ng_4 = 4294966560u; ng_5 = 4294965824u; th0 = 1048622u; break;       /* unit 35: divisor 46 */
-                        case 17: uu = u2_34; qq = qb3_34; ng_1 = 4294967246u; ng_2 = 4294967196u; ng_3 = 4294967096u; ng_4 = 4294966896u; ng_5 = 4294966496u; th0 = 1048601u; break;       /* unit 34: divisor 25 */
-                        case 18: uu = u2_33; qq = qb3_33; ng_1 = 4294967134u; ng_2 = 4294966972u; ng_3 = 4294966648u; ng_4 = 4294966000u; ng_5 = 4294964704u; th0 = 1048657u; break;       /* unit 33: divisor 81 */
-                        case 19: uu = u2_32; qq = qb3_32; ng_1 = 4294967178u; ng_2 = 4294967060u; ng_3 = 4294966824u; ng_4 = 4294966352u; ng_5 = 4294965408u; th0 = 1048635u; break;       /* unit 32: divisor 59 */
-                        case 20: uu = u2_31; qq = qb3_31; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 31: divisor 40 */
-                        case 21: uu = u2_30; qq = qb3_30; ng_1 = 4294967130u; ng_2 = 4294966964u; ng_3 = 4294966632u; ng_4 = 4294965968u; ng_5 = 4294964640u; th0 = 1048659u; break;       /* unit 30: divisor 83 */
-                        case 22: uu = u2_29; qq = qb3_29; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 29: divisor 54 */
-                        case 23: uu = u2_28; qq = qb3_28; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 28: divisor 50 */
-                        case 24: uu = u2_27; qq = qb3_27; ng_1 = 4294967206u; ng_2 = 4294967116u; ng_3 = 4294966936u; ng_4 = 4294966576u; ng_5 = 4294965856u; th0 = 1048621u; break;       /* unit 27: divisor 45 */
-                        case 25: uu = u2_26; qq = qb3_26; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 26: divisor 44 */
+                        case 17: uu = u2_34; qq = qb3_34; ng_1 = 4294967242u; ng_2 = 4294967188u; ng_3 = 4294967080u; ng_4 = 4294966864u; ng_5 = 4294966432u; th0 = 1048603u; break;       /* unit 34: divisor 27 */
+                        case 18: uu = u2_33; qq = qb3_33; ng_1 = 4294967124u; ng_2 = 4294966952u; ng_3 = 4294966608u; ng_4 = 4294965920u; ng_5 = 4294964544u; th0 = 1048662u; break;       /* unit 33: divisor 86 */
+                        case 19: uu = u2_32; qq = qb3_32; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 32: divisor 56 */
+                        case 20: uu = u2_31; qq = qb3_31; ng_1 = 4294967214u; ng_2 = 4294967132u; ng_3 = 4294966968u; ng_4 = 4294966640u; ng_5 = 4294965984u; th0 = 1048617u; break;       /* unit 31: divisor 41 */
+                        case 21: uu = u2_30; qq = qb3_30; ng_1 = 4294967128u; ng_2 = 4294966960u; ng_3 = 4294966624u; ng_4 = 4294965952u; ng_5 = 4294964608u; th0 = 1048660u; break;       /* unit 30: divisor 84 */
+                        case 22: uu = u2_29; qq = qb3_29; ng_1 = 4294967190u; ng_2 = 4294967084u; ng_3 = 4294966872u; ng_4 = 4294966448u; ng_5 = 4294965600u; th0 = 1048629u; break;       /* unit 29: divisor 53 */
+                        case 23: uu = u2_28; qq = qb3_28; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 28: divisor 47 */
+                        case 24: uu = u2_27; qq = qb3_27; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 27: divisor 51 */
+                        case 25: uu = u2_26; qq = qb3_26; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 26: divisor 47 */
                         case 26: uu = u2_25; qq = qb3_25; ng_1 = 4294967232u; ng_2 = 4294967168u; ng_3 = 4294967040u; ng_4 = 4294966784u; ng_5 = 4294966272u; th0 = 1048608u; break;       /* unit 25: divisor 32 */
-                        case 27: uu = u2_24; qq = qb3_24; ng_1 = 4294967198u; ng_2 = 4294967100u; ng_3 = 4294966904u; ng_4 = 4294966512u; ng_5 = 4294965728u; th0 = 1048625u; break;       /* unit 24: divisor 49 */
-                        case 28: uu = u2_23; qq = qb3_23; ng_1 = 4294967180u; ng_2 = 4294967064u; ng_3 = 4294966832u; ng_4 = 4294966368u; ng_5 = 4294965440u; th0 = 1048634u; break;       /* unit 23: divisor 58 */
-                        case 29: uu = u2_22; qq = qb3_22; ng_1 = 4294967214u; ng_2 = 4294967132u; ng_3 = 4294966968u; ng_4 = 4294966640u; ng_5 = 4294965984u; th0 = 1048617u; break;       /* unit 22: divisor 41 */
-                        case 30: uu = u2_21; qq = qb3_21; ng_1 = 4294967158u; ng_2 = 4294967020u; ng_3 = 4294966744u; ng_4 = 4294966192u; ng_5 = 4294965088u; th0 = 1048645u; break;       /* unit 21: divisor 69 */
-                        case 31: uu = u2_20; qq = qb3_20; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 20: divisor 40 */
-                        case 32: uu = u2_19; qq = qb3_19; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 19: divisor 56 */
-                        case 33: uu = u2_18; qq = qb3_18; ng_1 = 4294967198u; ng_2 = 4294967100u; ng_3 = 4294966904u; ng_4 = 4294966512u; ng_5 = 4294965728u; th0 = 1048625u; break;       /* unit 18: divisor 49 */
+                        case 27: uu = u2_24; qq = qb3_24; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 24: divisor 48 */
+                        case 28: uu = u2_23; qq = qb3_23; ng_1 = 4294967176u; ng_2 = 4294967056u; ng_3 = 4294966816u; ng_4 = 4294966336u; ng_5 = 4294965376u; th0 = 1048636u; break;       /* unit 23: divisor 60 */
+                        case 29: uu = u2_22; qq = qb3_22; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 22: divisor 44 */
+                        case 30: uu = u2_21; qq = qb3_21; ng_1 = 4294967154u; ng_2 = 4294967012u; ng_3 = 4294966728u; ng_4 = 4294966160u; ng_5 = 4294965024u; th0 = 1048647u; break;       /* unit 21: divisor 71 */
+                        case 31: uu = u2_20; qq = qb3_20; ng_1 = 4294967210u; ng_2 = 4294967124u; ng_3 = 4294966952u; ng_4 = 4294966608u; ng_5 = 4294965920u; th0 = 1048619u; break;       /* unit 20: divisor 43 */
+                        case 32: uu = u2_19; qq = qb3_19; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 19: divisor 54 */
+                        case 33: uu = u2_18; qq = qb3_18; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 18: divisor 54 */
                         case 34: uu = u2_17; qq = qb3_17; ng_1 = 4294967212u; ng_2 = 4294967128u; ng_3 = 4294966960u; ng_4 = 4294966624u; ng_5 = 4294965952u; th0 = 1048618u; break;       /* unit 17: divisor 42 */
-                        case 35: uu = u2_16; qq = qb3_16; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 16: divisor 52 */
-                        case 36: uu = u2_15; qq = qb3_15; ng_1 = 4294967142u; ng_2 = 4294966988u; ng_3 = 4294966680u; ng_4 = 4294966064u; ng_5 = 4294964832u; th0 = 1048653u; break;       /* unit 15: divisor 77 */
-                        case 37: uu = u2_14; qq = qb3_14; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 14: divisor 52 */
+                        case 35: uu = u2_16; qq = qb3_16; ng_1 = 4294967198u; ng_2 = 4294967100u; ng_3 = 4294966904u; ng_4 = 4294966512u; ng_5 = 4294965728u; th0 = 1048625u; break;       /* unit 16: divisor 49 */
+                        case 36: uu = u2_15; qq = qb3_15; ng_1 = 4294967152u; ng_2 = 4294967008u; ng_3 = 4294966720u; ng_4 = 4294966144u; ng_5 = 4294964992u; th0 = 1048648u; break;       /* unit 15: divisor 72 */
+                        case 37: uu = u2_14; qq = qb3_14; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 14: divisor 51 */
                         case 38: uu = u2_13; qq = qb3_13; ng_1 = 4294967210u; ng_2 = 4294967124u; ng_3 = 4294966952u; ng_4 = 4294966608u; ng_5 = 4294965920u; th0 = 1048619u; break;       /* unit 13: divisor 43 */
                         case 39: uu = u2_12; qq = qb3_12; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 12: divisor 54 */
-                        case 40: uu = u2_11; qq = qb3_11; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 11: divisor 54 */
-                        case 41: uu = u2_10; qq = qb3_10; ng_1 = 4294967166u; ng_2 = 4294967036u; ng_3 = 4294966776u; ng_4 = 4294966256u; ng_5 = 4294965216u; th0 = 1048641u; break;       /* unit 10: divisor 65 */
+                        case 40: uu = u2_11; qq = qb3_11; ng_1 = 4294967186u; ng_2 = 4294967076u; ng_3 = 4294966856u; ng_4 = 4294966416u; ng_5 = 4294965536u; th0 = 1048631u; break;       /* unit 11: divisor 55 */
+                        case 41: uu = u2_10; qq = qb3_10; ng_1 = 4294967168u; ng_2 = 4294967040u; ng_3 = 4294966784u; ng_4 = 4294966272u; ng_5 = 4294965248u; th0 = 1048640u; break;       /* unit 10: divisor 64 */
                         case 42: uu = u2_9; qq = qb3_9; ng_1 = 4294967174u; ng_2 = 4294967052u; ng_3 = 4294966808u; ng_4 = 4294966320u; ng_5 = 4294965344u; th0 = 1048637u; break;       /* unit 9: divisor 61 */
-                        case 43: uu = u2_8; qq = qb3_8; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 8: divisor 51 */
-                        case 44: uu = u2_7; qq = qb3_7; ng_1 = 4294967218u; ng_2 = 4294967140u; ng_3 = 4294966984u; ng_4 = 4294966672u; ng_5 = 4294966048u; th0 = 1048615u; break;       /* unit 7: divisor 39 */
-                        case 45: uu = u2_6; qq = qb3_6; ng_1 = 4294967180u; ng_2 = 4294967064u; ng_3 = 4294966832u; ng_4 = 4294966368u; ng_5 = 4294965440u; th0 = 1048634u; break;       /* unit 6: divisor 58 */
-                        case 46: uu = u2_5; qq = qb3_5; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 5: divisor 56 */
-                        case 47: uu = u2_4; qq = qb3_4; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 4: divisor 54 */
-                        case 48: uu = u2_3; qq = qb3_3; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 3: divisor 51 */
-                        case 49: uu = u2_2; qq = qb3_2; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 2: divisor 56 */
-                        case 50: uu = u2_1; qq = qb3_1; ng_1 = 4294967214u; ng_2 = 4294967132u; ng_3 = 4294966968u; ng_4 = 4294966640u; ng_5 = 4294965984u; th0 = 1048617u; break;       /* unit 1: divisor 41 */
-                        default: uu = u2_0; qq = qb3_0; ng_1 = 4294967190u; ng_2 = 4294967084u; ng_3 = 4294966872u; ng_4 = 4294966448u; ng_5 = 4294965600u; th0 = 1048629u; break;       /* unit 0: divisor 53 */
+                        case 43: uu = u2_8; qq = qb3_8; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 8: divisor 50 */
+                        case 44: uu = u2_7; qq = qb3_7; ng_1 = 4294967220u; ng_2 = 4294967144u; ng_3 = 4294966992u; ng_4 = 4294966688u; ng_5 = 4294966080u; th0 = 1048614u; break;       /* unit 7: divisor 38 */
+                        case 45: uu = u2_6; qq = qb3_6; ng_1 = 4294967178u; ng_2 = 4294967060u; ng_3 = 4294966824u; ng_4 = 4294966352u; ng_5 = 4294965408u; th0 = 1048635u; break;       /* unit 6: divisor 59 */
+                        case 46: uu = u2_5; qq = qb3_5; ng_1 = 4294967176u; ng_2 = 4294967056u; ng_3 = 4294966816u; ng_4 = 4294966336u; ng_5 = 4294965376u; th0 = 1048636u; break;       /* unit 5: divisor 60 */
+                        case 47: uu = u2_4; qq = qb3_4; ng_1 = 4294967186u; ng_2 = 4294967076u; ng_3 = 4294966856u; ng_4 = 4294966416u; ng_5 = 4294965536u; th0 = 1048631u; break;       /* unit 4: divisor 55 */
+                        case 48: uu = u2_3; qq = qb3_3; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 3: divisor 47 */
+                        case 49: uu = u2_2; qq = qb3_2; ng_1 = 4294967172u; ng_2 = 4294967048u; ng_3 = 4294966800u; ng_4 = 4294966304u; ng_5 = 4294965312u; th0 = 1048638u; break;       /* unit 2: divisor 62 */
+                        case 50: uu = u2_1; qq = qb3_1; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 1: divisor 40 */
+                        default: uu = u2_0; qq = qb3_0; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 0: divisor 52 */
                         }
                         uint32_t F = uu + qq + fbase;
                         uint32_t gy5 = F + ng_5; bool g5 = gy5 >= 1048576u; uint32_t gx5 = g5 ? gy5 : F;
