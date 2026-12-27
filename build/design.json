@@ -2,7 +2,7 @@
  "cpu": {
   "width": 4,
   "issue_width": 3,
-  "rob": 32,
+  "rob": 34,
   "iq": 20,
   "lq": 12,
   "sq": 12,

@@ -35,9 +35,9 @@ typedef uint64_t __attribute__((may_alias)) u64a;
 /* ---- quantisation constants ---- */
 #define PX_K 493                        /* pixel code = max(0, (bits >> 21) - PX_K): 15 thresholds 0.09375 .. 1.0 */
 #define F1_T 0x3D200000u                 /* FC1, 2-bit cells: |w| >= T is a big weight (bit patterns of the floats). The threshold
-                                           of pooled channel c (row c of a cell) is F1_T + (d[c] << 19): */
-#define F1_DA 0x4226A2C2u                /* d[0..7], 4 bits each (channel 0 in the low bits) */
-#define F1_DB 0xE4C07E49u                /* d[8..15] */
+                                           of pooled channel c (row c of a cell) is F1_T + (d[c] << 20): */
+#define F1_DA 0x11135161u                /* d[0..7], 4 bits each (channel 0 in the low bits) */
+#define F1_DB 0x73604726u                /* d[8..15] */
 static const float R1[8] = {            /* conv1: weight scale per output channel */
     32.0871353f, 39.3050537f, 24.1267052f, 30.2408791f,
     23.4502163f, 15.0798397f, 30.2300301f, 36.9266891f};
@@ -60,24 +60,24 @@ static const float RO[16] = {           /* conv2: scale per output channel (weig
 #define W2HI 7
 static const int16_t OFF2[16] = {5, 7, 6, 7, 8, 6, 9, 7, 7, 5, 10, 6, 6, 6, 6, 7};     /* conv2: rounding offset of the shift + bias trim */
 static const float RB3P[52] = {       /* FC1: bias scale per unit, in the order of HB3 */
-    323.162537f, 342.897949f, 385.944336f, 395.524872f,
-    346.962189f, 358.782776f, 347.397461f, 323.494995f,
-    369.348175f, 384.533295f, 414.119171f, 352.531342f,
-    340.582977f, 356.710327f, 402.126862f, 350.714935f,
-    365.92334f, 354.773254f, 423.365997f, 359.37735f,
-    361.681458f, 338.424591f, 365.090729f, 339.120819f,
-    382.08783f, 331.262848f, 370.347656f, 363.947693f,
-    338.121246f, 340.432648f, 361.447662f, 365.461517f,
-    404.020294f, 373.4104f, 357.921753f, 360.725067f,
-    326.413788f, 387.17392f, 350.793854f, 386.248413f,
-    384.097565f, 379.60199f, 361.866516f, 313.376495f,
-    362.372681f, 337.622131f, 369.727356f, 365.959198f,
-    350.011292f, 366.014008f, 358.868744f, 363.29187f};
+    324.91748f, 325.910828f, 380.159912f, 398.957001f,
+    341.888245f, 357.49472f, 353.279755f, 314.077057f,
+    364.613556f, 379.677795f, 400.685242f, 366.491028f,
+    337.014618f, 361.631287f, 382.9664f, 344.299774f,
+    357.364929f, 354.837189f, 412.109161f, 356.061493f,
+    358.845306f, 339.732758f, 373.78302f, 334.782806f,
+    378.157074f, 324.485077f, 367.928253f, 351.780609f,
+    346.894196f, 337.943512f, 364.951965f, 374.722717f,
+    413.07486f, 362.089172f, 358.890289f, 355.954559f,
+    336.421875f, 387.408173f, 352.572571f, 395.341309f,
+    382.725525f, 380.308929f, 358.371338f, 319.019104f,
+    362.855438f, 329.101471f, 360.040314f, 364.353821f,
+    334.440643f, 369.214569f, 350.394623f, 351.602905f};
 static const int16_t OB3P[52] = {      /* FC1: rounding offset of the unit's divisor, in the order of HB3 */
-    26, 27, 21, 30, 29, 33, 25, 28, 27, 27, 28, 20, 29,
-    25, 20, 39, 26, 24, 22, 17, 24, 22, 27, 23, 20, 25,
-    35, 28, 20, 41, 29, 19, 29, 18, 40, 25, 11, 33, 23,
-    23, 39, 27, 27, 24, 33, 20, 24, 39, 27, 30, 34, 20};
+    26, 26, 21, 30, 28, 33, 25, 27, 27, 27, 28, 21, 29,
+    26, 19, 39, 26, 24, 22, 17, 24, 22, 28, 23, 20, 25,
+    35, 27, 20, 41, 29, 20, 30, 18, 41, 25, 12, 33, 23,
+    24, 39, 27, 27, 25, 34, 19, 24, 39, 26, 31, 33, 19};
 static const uint8_t LIVE[52] = {       /* hidden units that are computed (the others are dropped) */
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30,
     31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 53, 54, 56, 57, 59, 61, 62};
@@ -85,21 +85,21 @@ static const uint8_t HB3[52] = {        /* the same units in the order of the FC
     0, 8, 1, 9, 2, 10, 3, 11, 4, 12, 5, 15, 6, 17, 7, 18, 19, 29, 20, 30, 21, 31, 22, 32, 23, 33,
     24, 34, 25, 35, 28, 36, 37, 46, 39, 47, 40, 49, 41, 50, 42, 51, 43, 53, 44, 54, 45, 56, 57, 61, 59, 62};
 static const float R4U[52] = {        /* FC2: weight scale per unit, in the order of LIVE */
-    181.56723f, 122.794731f, 188.625748f, 162.404663f,
-    168.028076f, 155.311874f, 192.158752f, 112.241127f,
-    177.698593f, 171.171936f, 207.571381f, 195.332993f,
-    158.458267f, 131.232452f, 161.327942f, 254.17215f,
-    163.433426f, 119.936584f, 152.870941f, 169.987503f,
-    121.080933f, 216.323578f, 133.488129f, 181.06633f,
-    152.667114f, 106.753792f, 150.039536f, 156.38623f,
-    170.314804f, 176.722153f, 275.107239f, 120.414299f,
-    161.986908f, 255.359528f, 79.508667f, 151.182327f,
-    229.143829f, 171.50209f, 208.628906f, 149.54422f,
-    111.807365f, 159.532425f, 192.350342f, 134.383591f,
-    163.489288f, 176.435028f, 133.685471f, 240.501099f,
-    177.31102f, 213.810196f, 188.05603f, 124.239426f};
-#define OUT 0.00088622683f          /* one step of the integer logit */
-#define RC2 1128.37927f               /* 1 / OUT */
+    183.12677f, 124.031502f, 187.171509f, 162.069199f,
+    166.268509f, 156.9039f, 193.209427f, 114.328094f,
+    179.123917f, 171.653549f, 207.263748f, 196.596375f,
+    159.67157f, 131.720734f, 161.430786f, 254.335449f,
+    163.358017f, 119.864189f, 153.298492f, 168.196716f,
+    121.719643f, 216.642807f, 132.689285f, 181.495285f,
+    155.03009f, 107.202019f, 148.704498f, 157.610001f,
+    172.991333f, 175.525345f, 275.72937f, 122.835213f,
+    163.069046f, 256.508148f, 80.0895844f, 149.657471f,
+    231.965164f, 172.297302f, 210.389633f, 149.671509f,
+    111.618454f, 160.851334f, 191.260025f, 136.306976f,
+    162.358566f, 175.955307f, 133.040482f, 240.336838f,
+    177.912247f, 214.667557f, 188.521942f, 124.526329f};
+#define OUT 0.000890740019f          /* one step of the integer logit */
+#define RC2 1122.66199f               /* 1 / OUT */
 
 /* ---- FC1 ---- */
 #define F1_SKIP2 ((F1B - F1A) - 26)         /* from the end of the FA words of a 2-bit cell to its FB words */
@@ -127,7 +127,7 @@ static const float R4U[52] = {        /* FC2: weight scale per unit, in the orde
    first unit in the top bits.
    X = 0xC0000000 - T: the top two bits of bits + X are (sign clear, |w| >= T); the XOR with M turns them into the
    code 0..3 = (weight + 3) / 2 of the weights -3, -1, +1, +3.
-   T depends on the row c of the cell: X = X0 - (d[c] << 19); ka holds d of the next 8 rows (4 bits each, rotated by
+   T depends on the row c of the cell: X = X0 - (d[c] << 20); ka holds d of the next 8 rows (4 bits each, rotated by
    4 bits per row), kb those of the other half of the cell.
    Two codes a, b that follow each other in a word are joined first: P2 = b in the top two bits, a in the low two.
    The word is collected in v by rotation: v = rol(v, 4) | P2. After 8 pairs v holds the 16 codes rotated right by
@@ -345,12 +345,12 @@ R2:
             const uint32_t oz = (uint32_t)(uintptr_t)s & 3u;      /* 0: a float is at a multiple of 4 */
             M = 0x55555555u;
             X0 = 0xC0000000u - F1_T;
-            ka = ((((oz + 0x42000000u) ^ 0x00260000u) | 0x0000A200u) + 0x000000C2u)       /* F1_DA */;
-            kb = ((((oz + 0xE4000000u) ^ 0x00C00000u) | 0x00007E00u) + 0x00000049u)       /* F1_DB */;
+            ka = ((((oz + 0x11000000u) ^ 0x00130000u) | 0x00005100u) + 0x00000061u)       /* F1_DA */;
+            kb = ((((oz + 0x73000000u) ^ 0x00600000u) | 0x00004700u) + 0x00000026u)       /* F1_DB */;
             z = 0;
         }
     do {
-        const uint32_t X = X0 - ((ka & 15) << 19);
+        const uint32_t X = X0 - ((ka & 15) << 20);
         uint32_t v, p, u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u15, u17, u18, u19, u20, u21, u22, u23, u24, u25, u28, u29, u30, u31, u32, u33, u34, u35, u36, u37, u39, u40, u41, u42, u43, u44, u45, u46, u47, u49, u50, u51, u53, u54, u56, u57, u59, u61, u62;
         ka = (ka >> 4) | (ka << 28);
         __builtin_prefetch((const char *)s + 1024);
