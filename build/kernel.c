@@ -573,8 +573,8 @@ static __attribute__((noinline)) void hdr_w2(void) {
         do {
             __builtin_prefetch(t > 3 ? w + 384 : w - 752);         /* the row that is 3 rows ahead: same channel,
                                                                            or the first rows of the next channel */
-            d[0] = ((W2B(0, p0)) | (W2B(1, p1) << 4) | (W2B(2, p2) << 8) | (W2B(3, p1) << 12) | (W2B(4, p3) << 16) | (W2B(5, p4) << 20) | (W2B(6, p5) << 24) | (W2B(7, p1) << 28)) ^ 0x88888888u;
-            d[1] = ((W2B(8, p1)) | (W2B(9, p6) << 4) | (W2B(10, p7) << 8) | (W2B(11, p4) << 12) | (W2B(12, p2) << 16) | (W2B(13, p2) << 20) | (W2B(14, p4) << 24) | (W2B(15, p1) << 28)) ^ 0x88888888u;
+            d[0] = ((W2B(0, p0)) | (W2B(1, p1) << 4) | (W2B(2, p2) << 8) | (W2B(3, p1) << 12) | (W2B(4, p3) << 16) | (W2B(5, p4) << 20) | (W2B(6, p5) << 24) | (W2B(7, p1) << 28));
+            d[1] = ((W2B(8, p1)) | (W2B(9, p6) << 4) | (W2B(10, p7) << 8) | (W2B(11, p4) << 12) | (W2B(12, p2) << 16) | (W2B(13, p2) << 20) | (W2B(14, p4) << 24) | (W2B(15, p1) << 28));
             d += 16;
             w += 128;
         } while (--t != 0);
@@ -588,7 +588,7 @@ static __attribute__((noinline)) void hdr_w2(void) {
 
 /* biases: rounding offset of the output shift added, scaled like the weights, plus the bias of the unsigned field */
 static inline uint32_t qb1(int c) { return (uint32_t)((rnd(B1[c] * RB1[c]) + (1 << (K1[c] - 1))) * (1 << (KU1 - K1[c])) + 16384); }
-static inline uint32_t qb2(int o) { return (uint32_t)((rnd(B2[o] * RO[o]) + OFF2[o]) + 0); }
+static inline uint32_t qb2(int o) { return (uint32_t)((rnd(B2[o] * RO[o]) + OFF2[o]) + 16384); }   /* + 16384: the field stays positive */
 
 /* ---- header words 0..48: conv1 weights W1[tap][c] as pairs of channels (1..36), conv1 and conv2 biases ---- */
 #define W1Q(c) (q1(w[c] * R1[c]) << (KU1 - K1[c]))
