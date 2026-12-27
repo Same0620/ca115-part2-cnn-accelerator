@@ -1,5 +1,5 @@
 {
- "id": "Z10_s1_full_s1_65645",
+ "id": "Z11_s1_full_s1_2253",
  "seed": 1,
  "mode": "full",
  "design": {
@@ -86,17 +86,17 @@
   "acc.address_mux_convert": 0.053,
   "acc.registers": 0.2441
  },
- "accuracy": 0.9855,
+ "accuracy": 0.9857,
  "ref_accuracy": 0.9857,
- "dacc_pp": 0.02,
- "logit_rel_rmse": 0.1044,
- "sim_host_s": 233,
+ "dacc_pp": 0.0,
+ "logit_rel_rmse": 0.1035,
+ "sim_host_s": 227,
  "prepare_ms": 0.09437,
  "forward_ms": 0.029,
  "t_img_ms": 0.002402,
  "sim_vs_host": "160/160 bit-exact, max rel diff 0.0e+00",
- "metric": 0.005038,
+ "metric": 0.004841,
  "threshold_points_of_40": 40,
  "status": "ok",
- "grader_wall_s": 252.4
+ "grader_wall_s": 239.4
 }
