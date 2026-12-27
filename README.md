@@ -1,5 +1,18 @@
 # CA 115-1 final project, Part 2: a CNN accelerator build
 
+> **Update, 2026-12-27: this build is out of date.** The course changed Part 2 on that day (`git pull` of the course
+> repository), in two ways:
+>
+> 1. The area model now counts every value that a `switch` selects as a register, and the selection as multiplexers.
+>    This build keeps most of its state that way. The updated grader gives it **27.96 mm² instead of 1.13 mm², which is
+>    a metric of about 0.12, not 0.0089.**
+> 2. The course README now lists integer add, compare and select as 0 cycles for the accelerator, as the simulator
+>    always had them. The section "Why there are two metric columns" below describes a difference between the README
+>    and the simulator that no longer exists.
+>
+> Everything below describes the build as it was measured before that update. A build for the new rules is being made
+> and will replace this one.
+
 One complete Part 2 submission (`kernel.c`, `gemm.c`, `design.json`) for the MNIST CNN on gem5-SALAM, with the
 `report.json` that the course grader wrote for it. For scale: the starter scores 20.47 and the top threshold is 0.45.
 
