@@ -410,7 +410,8 @@ void gemm() {
     uint32_t bz_13 = h47 >> 16;
     uint32_t bz_14 = h48 & 0x0000FFFFu;
     uint32_t bz_15 = h48 >> 16;
-    uint32_t *pu = A + 93, *pl = B + 269, *fa = A + 797, *fb = B + 797;
+    uint32_t *pu = A + 93, *pl = B + 269;
+    uint32_t *sa0 = A + 797, *sb0 = B + 797, *sa1 = A + 797, *sb1 = B + 797;   /* FC1 words of the two pooled rows of a row pair */
     uint32_t g2u_0 = 0, g2u_1 = 0, g2u_2 = 0, g2u_3 = 0, g2u_4 = 0, g2u_5 = 0, g2u_6 = 0, g2u_7 = 0, g2u_8 = 0, g2u_9 = 0, g2u_10 = 0, g2u_11 = 0, g2u_12 = 0, g2u_13 = 0, g2u_14 = 0, g2u_15 = 0;
     uint32_t g2l_0 = 0, g2l_1 = 0, g2l_2 = 0, g2l_3 = 0, g2l_4 = 0, g2l_5 = 0, g2l_6 = 0, g2l_7 = 0, g2l_8 = 0, g2l_9 = 0, g2l_10 = 0, g2l_11 = 0, g2l_12 = 0, g2l_13 = 0, g2l_14 = 0, g2l_15 = 0;
     uint32_t g1u_0 = 0, g1u_1 = 0, g1u_2 = 0, g1u_3 = 0, g1u_4 = 0, g1u_5 = 0, g1u_6 = 0, g1u_7 = 0, g1u_8 = 0, g1u_9 = 0, g1u_10 = 0, g1u_11 = 0, g1u_12 = 0, g1u_13 = 0, g1u_14 = 0, g1u_15 = 0;
@@ -422,15 +423,15 @@ void gemm() {
     uint32_t rg_4_0 = 0, rg_4_1 = 0, rg_4_2 = 0, rg_4_3 = 0, rg_4_4 = 0, rg_4_5 = 0, rg_4_6 = 0, rg_4_7 = 0, rg_4_8 = 0, rg_4_9 = 0, rg_4_10 = 0, rg_4_11 = 0, rg_4_12 = 0, rg_4_13 = 0, rg_4_14 = 0, rg_4_15 = 0, rg_4_16 = 0, rg_4_17 = 0, rg_4_18 = 0, rg_4_19 = 0, rg_4_20 = 0, rg_4_21 = 0, rg_4_22 = 0, rg_4_23 = 0, rg_4_24 = 0, rg_4_25 = 0, rg_4_26 = 0;
     uint32_t rg_5_0 = 0, rg_5_1 = 0, rg_5_2 = 0, rg_5_3 = 0, rg_5_4 = 0, rg_5_5 = 0, rg_5_6 = 0, rg_5_7 = 0, rg_5_8 = 0, rg_5_9 = 0, rg_5_10 = 0, rg_5_11 = 0, rg_5_12 = 0, rg_5_13 = 0, rg_5_14 = 0, rg_5_15 = 0, rg_5_16 = 0, rg_5_17 = 0, rg_5_18 = 0, rg_5_19 = 0, rg_5_20 = 0, rg_5_21 = 0, rg_5_22 = 0, rg_5_23 = 0, rg_5_24 = 0, rg_5_25 = 0, rg_5_26 = 0;
     uint32_t rg_6_0 = 0, rg_6_1 = 0, rg_6_2 = 0, rg_6_3 = 0, rg_6_4 = 0, rg_6_5 = 0, rg_6_6 = 0, rg_6_7 = 0, rg_6_8 = 0, rg_6_9 = 0, rg_6_10 = 0, rg_6_11 = 0, rg_6_12 = 0, rg_6_13 = 0, rg_6_14 = 0, rg_6_15 = 0, rg_6_16 = 0, rg_6_17 = 0, rg_6_18 = 0, rg_6_19 = 0, rg_6_20 = 0, rg_6_21 = 0, rg_6_22 = 0, rg_6_23 = 0, rg_6_24 = 0, rg_6_25 = 0, rg_6_26 = 0;
-    uint32_t rg_7_0 = 0, rg_7_1 = 0, rg_7_2 = 0, rg_7_3 = 0, rg_7_4 = 0, rg_7_5 = 0, rg_7_6 = 0, rg_7_7 = 0, rg_7_8 = 0, rg_7_9 = 0, rg_7_10 = 0, rg_7_11 = 0, rg_7_12 = 0, rg_7_13 = 0, rg_7_14 = 0, rg_7_15 = 0, rg_7_16 = 0, rg_7_17 = 0, rg_7_18 = 0, rg_7_19 = 0, rg_7_20 = 0, rg_7_21 = 0, rg_7_22 = 0, rg_7_23 = 0, rg_15_26 = 0, rg_15_25 = 0, rg_15_24 = 0;
-    uint32_t rg_15_23 = 0, rg_15_22 = 0, rg_15_21 = 0, rg_15_20 = 0, rg_15_19 = 0, rg_15_18 = 0, rg_15_17 = 0, rg_15_16 = 0, rg_15_15 = 0, rg_15_14 = 0, rg_15_13 = 0, rg_15_12 = 0, rg_15_11 = 0, rg_15_10 = 0, rg_15_9 = 0, rg_15_8 = 0, rg_15_7 = 0, rg_15_6 = 0, rg_15_5 = 0, rg_15_4 = 0, rg_15_3 = 0, rg_15_2 = 0, rg_15_1 = 0, rg_15_0 = 0, rg_14_26 = 0, rg_14_25 = 0, rg_14_24 = 0;
-    uint32_t rg_14_23 = 0, rg_14_22 = 0, rg_14_21 = 0, rg_14_20 = 0, rg_14_19 = 0, rg_14_18 = 0, rg_14_17 = 0, rg_14_16 = 0, rg_14_15 = 0, rg_14_14 = 0, rg_14_13 = 0, rg_14_12 = 0, rg_14_11 = 0, rg_14_10 = 0, rg_14_9 = 0, rg_14_8 = 0, rg_14_7 = 0, rg_14_6 = 0, rg_14_5 = 0, rg_14_4 = 0, rg_14_3 = 0, rg_14_2 = 0, rg_14_1 = 0, rg_14_0 = 0, rg_13_26 = 0, rg_13_25 = 0, rg_13_24 = 0;
-    uint32_t rg_13_23 = 0, rg_13_22 = 0, rg_13_21 = 0, rg_13_20 = 0, rg_13_19 = 0, rg_13_18 = 0, rg_13_17 = 0, rg_13_16 = 0, rg_13_15 = 0, rg_13_14 = 0, rg_13_13 = 0, rg_13_12 = 0, rg_13_11 = 0, rg_13_10 = 0, rg_13_9 = 0, rg_13_8 = 0, rg_13_7 = 0, rg_13_6 = 0, rg_13_5 = 0, rg_13_4 = 0, rg_13_3 = 0, rg_13_2 = 0, rg_13_1 = 0, rg_13_0 = 0, rg_12_26 = 0, rg_12_25 = 0, rg_12_24 = 0;
-    uint32_t rg_12_23 = 0, rg_12_22 = 0, rg_12_21 = 0, rg_12_20 = 0, rg_12_19 = 0, rg_12_18 = 0, rg_12_17 = 0, rg_12_16 = 0, rg_12_15 = 0, rg_12_14 = 0, rg_12_13 = 0, rg_12_12 = 0, rg_12_11 = 0, rg_12_10 = 0, rg_12_9 = 0, rg_12_8 = 0, rg_12_7 = 0, rg_12_6 = 0, rg_12_5 = 0, rg_12_4 = 0, rg_12_3 = 0, rg_12_2 = 0, rg_12_1 = 0, rg_12_0 = 0, rg_11_26 = 0, rg_11_25 = 0, rg_11_24 = 0;
-    uint32_t rg_11_23 = 0, rg_11_22 = 0, rg_11_21 = 0, rg_11_20 = 0, rg_11_19 = 0, rg_11_18 = 0, rg_11_17 = 0, rg_11_16 = 0, rg_11_15 = 0, rg_11_14 = 0, rg_11_13 = 0, rg_11_12 = 0, rg_11_11 = 0, rg_11_10 = 0, rg_11_9 = 0, rg_11_8 = 0, rg_11_7 = 0, rg_11_6 = 0, rg_11_5 = 0, rg_11_4 = 0, rg_11_3 = 0, rg_11_2 = 0, rg_11_1 = 0, rg_11_0 = 0, rg_10_26 = 0, rg_10_25 = 0, rg_10_24 = 0;
-    uint32_t rg_10_23 = 0, rg_10_22 = 0, rg_10_21 = 0, rg_10_20 = 0, rg_10_19 = 0, rg_10_18 = 0, rg_10_17 = 0, rg_10_16 = 0, rg_10_15 = 0, rg_10_14 = 0, rg_10_13 = 0, rg_10_12 = 0, rg_10_11 = 0, rg_10_10 = 0, rg_10_9 = 0, rg_10_8 = 0, rg_10_7 = 0, rg_10_6 = 0, rg_10_5 = 0, rg_10_4 = 0, rg_10_3 = 0, rg_10_2 = 0, rg_10_1 = 0, rg_10_0 = 0, rg_9_26 = 0, rg_9_25 = 0, rg_9_24 = 0;
-    uint32_t rg_9_23 = 0, rg_9_22 = 0, rg_9_21 = 0, rg_9_20 = 0, rg_9_19 = 0, rg_9_18 = 0, rg_9_17 = 0, rg_9_16 = 0, rg_9_15 = 0, rg_9_14 = 0, rg_9_13 = 0, rg_9_12 = 0, rg_9_11 = 0, rg_9_10 = 0, rg_9_9 = 0, rg_9_8 = 0, rg_9_7 = 0, rg_9_6 = 0, rg_9_5 = 0, rg_9_4 = 0, rg_9_3 = 0, rg_9_2 = 0, rg_9_1 = 0, rg_9_0 = 0, rg_8_26 = 0, rg_8_25 = 0, rg_8_24 = 0;
-    uint32_t rg_8_23 = 0, rg_8_22 = 0, rg_8_21 = 0, rg_8_20 = 0, rg_8_19 = 0, rg_8_18 = 0, rg_8_17 = 0, rg_8_16 = 0, rg_8_15 = 0, rg_8_14 = 0, rg_8_13 = 0, rg_8_12 = 0, rg_8_11 = 0, rg_8_10 = 0, rg_8_9 = 0, rg_8_8 = 0, rg_8_7 = 0, rg_8_6 = 0, rg_8_5 = 0, rg_8_4 = 0, rg_8_3 = 0, rg_8_2 = 0, rg_8_1 = 0, rg_8_0 = 0, rg_7_26 = 0, rg_7_25 = 0, rg_7_24 = 0;
+    uint32_t rg_7_0 = 0, rg_7_1 = 0, rg_7_2 = 0, rg_7_3 = 0, rg_7_4 = 0, rg_7_5 = 0, rg_7_6 = 0, rg_7_7 = 0, rg_7_8 = 0, rg_7_9 = 0, rg_7_10 = 0, rg_7_11 = 0, rg_7_12 = 0, rg_7_13 = 0, rg_7_14 = 0, rg_7_15 = 0, rg_7_16 = 0, rg_7_17 = 0, rg_7_18 = 0, rg_7_19 = 0, rg_7_20 = 0, rg_7_21 = 0, rg_7_22 = 0, rg_7_23 = 0, rg_7_24 = 0, rg_7_25 = 0, rg_7_26 = 0;
+    uint32_t rg_8_0 = 0, rg_8_1 = 0, rg_8_2 = 0, rg_8_3 = 0, rg_8_4 = 0, rg_8_5 = 0, rg_8_6 = 0, rg_15_26 = 0, rg_15_25 = 0, rg_15_24 = 0, rg_15_23 = 0, rg_15_22 = 0, rg_15_21 = 0, rg_15_20 = 0, rg_15_19 = 0, rg_15_18 = 0, rg_15_17 = 0, rg_15_16 = 0, rg_15_15 = 0, rg_15_14 = 0, rg_15_13 = 0, rg_15_12 = 0, rg_15_11 = 0, rg_15_10 = 0, rg_15_9 = 0, rg_15_8 = 0, rg_15_7 = 0;
+    uint32_t rg_15_6 = 0, rg_15_5 = 0, rg_15_4 = 0, rg_15_3 = 0, rg_15_2 = 0, rg_15_1 = 0, rg_15_0 = 0, rg_14_26 = 0, rg_14_25 = 0, rg_14_24 = 0, rg_14_23 = 0, rg_14_22 = 0, rg_14_21 = 0, rg_14_20 = 0, rg_14_19 = 0, rg_14_18 = 0, rg_14_17 = 0, rg_14_16 = 0, rg_14_15 = 0, rg_14_14 = 0, rg_14_13 = 0, rg_14_12 = 0, rg_14_11 = 0, rg_14_10 = 0, rg_14_9 = 0, rg_14_8 = 0, rg_14_7 = 0;
+    uint32_t rg_14_6 = 0, rg_14_5 = 0, rg_14_4 = 0, rg_14_3 = 0, rg_14_2 = 0, rg_14_1 = 0, rg_14_0 = 0, rg_13_26 = 0, rg_13_25 = 0, rg_13_24 = 0, rg_13_23 = 0, rg_13_22 = 0, rg_13_21 = 0, rg_13_20 = 0, rg_13_19 = 0, rg_13_18 = 0, rg_13_17 = 0, rg_13_16 = 0, rg_13_15 = 0, rg_13_14 = 0, rg_13_13 = 0, rg_13_12 = 0, rg_13_11 = 0, rg_13_10 = 0, rg_13_9 = 0, rg_13_8 = 0, rg_13_7 = 0;
+    uint32_t rg_13_6 = 0, rg_13_5 = 0, rg_13_4 = 0, rg_13_3 = 0, rg_13_2 = 0, rg_13_1 = 0, rg_13_0 = 0, rg_12_26 = 0, rg_12_25 = 0, rg_12_24 = 0, rg_12_23 = 0, rg_12_22 = 0, rg_12_21 = 0, rg_12_20 = 0, rg_12_19 = 0, rg_12_18 = 0, rg_12_17 = 0, rg_12_16 = 0, rg_12_15 = 0, rg_12_14 = 0, rg_12_13 = 0, rg_12_12 = 0, rg_12_11 = 0, rg_12_10 = 0, rg_12_9 = 0, rg_12_8 = 0, rg_12_7 = 0;
+    uint32_t rg_12_6 = 0, rg_12_5 = 0, rg_12_4 = 0, rg_12_3 = 0, rg_12_2 = 0, rg_12_1 = 0, rg_12_0 = 0, rg_11_26 = 0, rg_11_25 = 0, rg_11_24 = 0, rg_11_23 = 0, rg_11_22 = 0, rg_11_21 = 0, rg_11_20 = 0, rg_11_19 = 0, rg_11_18 = 0, rg_11_17 = 0, rg_11_16 = 0, rg_11_15 = 0, rg_11_14 = 0, rg_11_13 = 0, rg_11_12 = 0, rg_11_11 = 0, rg_11_10 = 0, rg_11_9 = 0, rg_11_8 = 0, rg_11_7 = 0;
+    uint32_t rg_11_6 = 0, rg_11_5 = 0, rg_11_4 = 0, rg_11_3 = 0, rg_11_2 = 0, rg_11_1 = 0, rg_11_0 = 0, rg_10_26 = 0, rg_10_25 = 0, rg_10_24 = 0, rg_10_23 = 0, rg_10_22 = 0, rg_10_21 = 0, rg_10_20 = 0, rg_10_19 = 0, rg_10_18 = 0, rg_10_17 = 0, rg_10_16 = 0, rg_10_15 = 0, rg_10_14 = 0, rg_10_13 = 0, rg_10_12 = 0, rg_10_11 = 0, rg_10_10 = 0, rg_10_9 = 0, rg_10_8 = 0, rg_10_7 = 0;
+    uint32_t rg_10_6 = 0, rg_10_5 = 0, rg_10_4 = 0, rg_10_3 = 0, rg_10_2 = 0, rg_10_1 = 0, rg_10_0 = 0, rg_9_26 = 0, rg_9_25 = 0, rg_9_24 = 0, rg_9_23 = 0, rg_9_22 = 0, rg_9_21 = 0, rg_9_20 = 0, rg_9_19 = 0, rg_9_18 = 0, rg_9_17 = 0, rg_9_16 = 0, rg_9_15 = 0, rg_9_14 = 0, rg_9_13 = 0, rg_9_12 = 0, rg_9_11 = 0, rg_9_10 = 0, rg_9_9 = 0, rg_9_8 = 0, rg_9_7 = 0;
+    uint32_t rg_9_6 = 0, rg_9_5 = 0, rg_9_4 = 0, rg_9_3 = 0, rg_9_2 = 0, rg_9_1 = 0, rg_9_0 = 0, rg_8_26 = 0, rg_8_25 = 0, rg_8_24 = 0, rg_8_23 = 0, rg_8_22 = 0, rg_8_21 = 0, rg_8_20 = 0, rg_8_19 = 0, rg_8_18 = 0, rg_8_17 = 0, rg_8_16 = 0, rg_8_15 = 0, rg_8_14 = 0, rg_8_13 = 0, rg_8_12 = 0, rg_8_11 = 0, rg_8_10 = 0, rg_8_9 = 0, rg_8_8 = 0, rg_8_7 = 0;
     uint32_t gE = qb3_51;
     gE = (gE < h0) ? junk : bz_15;
     gE = (gE < h0) ? junk : bz_14;
@@ -440,21 +441,39 @@ void gemm() {
     uint32_t tq = 0, gP = gE;
     u8x stq = (u8x)0, mq = (u8x)0;                              /* step = (pooled row pair mq, pooled column stq) */
     u16x ma0 = (u16x)0, mo0 = (u16x)0, ma1 = (u16x)0, mo1 = (u16x)0;   /* cell flags of the rest of the row pair, next step on top */
+    u16x mk0 = (u16x)0, mk1 = (u16x)0;                          /* inputs of the two cells of the step that FC1 uses, channel 0 on top */
     uint32_t nu_0 = 0, nl_0 = 0, nu_1 = 0, nl_1 = 0, nu_2 = 0, nl_2 = 0, nu_3 = 0, nl_3 = 0, nu_4 = 0, nl_4 = 0, nu_5 = 0, nl_5 = 0, nu_6 = 0, nl_6 = 0, nu_7 = 0, nl_7 = 0, nu_8 = 0, nl_8 = 0, nu_9 = 0, nl_9 = 0, nu_10 = 0, nl_10 = 0, nu_11 = 0, nl_11 = 0, nu_12 = 0, nl_12 = 0, nu_13 = 0, nl_13 = 0, nu_14 = 0, nl_14 = 0, nu_15 = 0, nl_15 = 0;
     uint32_t fw_0_0_0 = 0, fw_0_1_0 = 0, fw_0_0_1 = 0, fw_0_1_1 = 0, fw_0_0_2 = 0, fw_0_1_2 = 0, fw_0_0_3 = 0, fw_0_1_3 = 0, fw_0_0_4 = 0, fw_0_1_4 = 0, fw_0_0_5 = 0, fw_0_1_5 = 0, fw_0_0_6 = 0, fw_0_1_6 = 0, fw_0_0_7 = 0, fw_0_1_7 = 0, fw_0_0_8 = 0, fw_0_1_8 = 0, fw_0_0_9 = 0, fw_0_1_9 = 0, fw_0_0_10 = 0, fw_0_1_10 = 0, fw_0_0_11 = 0, fw_0_1_11 = 0, fw_0_0_12 = 0, fw_0_1_12 = 0, fw_0_0_13 = 0, fw_0_1_13 = 0, fw_0_0_14 = 0, fw_0_1_14 = 0, fw_0_0_15 = 0, fw_0_1_15 = 0, fw_0_0_16 = 0, fw_0_1_16 = 0, fw_0_0_17 = 0, fw_0_1_17 = 0, fw_0_0_18 = 0, fw_0_1_18 = 0, fw_0_0_19 = 0, fw_0_1_19 = 0, fw_0_0_20 = 0, fw_0_1_20 = 0, fw_0_0_21 = 0, fw_0_1_21 = 0, fw_0_0_22 = 0, fw_0_1_22 = 0, fw_0_0_23 = 0, fw_0_1_23 = 0, fw_0_0_24 = 0, fw_0_1_24 = 0, fw_0_0_25 = 0, fw_0_1_25 = 0;
     uint32_t fw_1_0_0 = 0, fw_1_1_0 = 0, fw_1_0_1 = 0, fw_1_1_1 = 0, fw_1_0_2 = 0, fw_1_1_2 = 0, fw_1_0_3 = 0, fw_1_1_3 = 0, fw_1_0_4 = 0, fw_1_1_4 = 0, fw_1_0_5 = 0, fw_1_1_5 = 0, fw_1_0_6 = 0, fw_1_1_6 = 0, fw_1_0_7 = 0, fw_1_1_7 = 0, fw_1_0_8 = 0, fw_1_1_8 = 0, fw_1_0_9 = 0, fw_1_1_9 = 0, fw_1_0_10 = 0, fw_1_1_10 = 0, fw_1_0_11 = 0, fw_1_1_11 = 0, fw_1_0_12 = 0, fw_1_1_12 = 0, fw_1_0_13 = 0, fw_1_1_13 = 0, fw_1_0_14 = 0, fw_1_1_14 = 0, fw_1_0_15 = 0, fw_1_1_15 = 0, fw_1_0_16 = 0, fw_1_1_16 = 0, fw_1_0_17 = 0, fw_1_1_17 = 0, fw_1_0_18 = 0, fw_1_1_18 = 0, fw_1_0_19 = 0, fw_1_1_19 = 0, fw_1_0_20 = 0, fw_1_1_20 = 0, fw_1_0_21 = 0, fw_1_1_21 = 0, fw_1_0_22 = 0, fw_1_1_22 = 0, fw_1_0_23 = 0, fw_1_1_23 = 0, fw_1_0_24 = 0, fw_1_1_24 = 0, fw_1_0_25 = 0, fw_1_1_25 = 0;
     for (int it = 0; it < 1152; it++) {
-        u8x ld0 = (u8x)0, ld0b = (u8x)0, ld1 = (u8x)0, ld1b = (u8x)0;      /* groups of FC1 words to load in this iteration */
+        u8x la0 = (u8x)0, lb0 = (u8x)0, la1 = (u8x)0, lb1 = (u8x)0;       /* FC1 words to load in this iteration, per cell and scratchpad */
         uint32_t *qa0 = A, *qb0 = B, *qa1 = A, *qb1 = B;
         if (jq == (u8x)0) {                                             /* first image of a step */
             u16x ka0, ko0, ka1, ko1;
-            switch (((gE) < h0 ? 9 : (uint32_t)mq)) {
-            case 0: ka0 = (u16x)(z16 + (u16x)7488); ko0 = (u16x)5184; ka1 = (u16x)16352; ko1 = (u16x)15424; break;
-            case 1: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)65520; ko1 = (u16x)50224; break;
-            case 2: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)16368; ko1 = (u16x)8320; break;
-            case 3: ka0 = (u16x)32736; ko0 = (u16x)6144; ka1 = (u16x)65520; ko1 = (u16x)49200; break;
-            case 4: ka0 = (u16x)32736; ko0 = (u16x)24672; ka1 = (u16x)32736; ko1 = (u16x)24672; break;
-            default: ka0 = (u16x)16352; ko0 = (u16x)10720; ka1 = (u16x)15488; ko1 = (u16x)14464; break;
+            u16x km0_0, km1_0, km0_1, km1_1, km0_2, km1_2, km0_3, km1_3, km0_4, km1_4, km0_5, km1_5;
+            u8x na0_0, nb0_0, na1_0, nb1_0, na0_1, nb0_1, na1_1, nb1_1, na0_2, nb0_2, na1_2, nb1_2, na0_3, nb0_3, na1_3, nb1_3, na0_4, nb0_4, na1_4, nb1_4, na0_5, nb0_5, na1_5, nb1_5;
+            switch (((gE) < h0 ? 99 : (uint32_t)stq)) {
+            case 0: km0_0 = (u16x)(z16 + (u16x)0); km1_0 = (u16x)0; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)0; nb1_0 = (u8x)0; km0_1 = (u16x)0; km1_1 = (u16x)192; na0_1 = (u8x)0; nb0_1 = (u8x)0; na1_1 = (u8x)0; nb1_1 = (u8x)4; km0_2 = (u16x)0; km1_2 = (u16x)0; na0_2 = (u8x)0; nb0_2 = (u8x)0; na1_2 = (u8x)0; nb1_2 = (u8x)0; km0_3 = (u16x)0; km1_3 = (u16x)15455; na0_3 = (u8x)0; nb0_3 = (u8x)0; na1_3 = (u8x)7; nb1_3 = (u8x)10; km0_4 = (u16x)0; km1_4 = (u16x)0; na0_4 = (u8x)0; nb0_4 = (u8x)0; na1_4 = (u8x)0; nb1_4 = (u8x)0; km0_5 = (u16x)0; km1_5 = (u16x)0; na0_5 = (u8x)0; nb0_5 = (u8x)0; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            case 1: km0_0 = (u16x)0; km1_0 = (u16x)0; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)0; nb1_0 = (u8x)0; km0_1 = (u16x)52428; km1_1 = (u16x)64719; na0_1 = (u8x)7; nb0_1 = (u8x)7; na1_1 = (u8x)10; nb1_1 = (u8x)10; km0_2 = (u16x)64767; km1_2 = (u16x)0; na0_2 = (u8x)10; nb0_2 = (u8x)13; na1_2 = (u8x)0; nb1_2 = (u8x)0; km0_3 = (u16x)64388; km1_3 = (u16x)62271; na0_3 = (u8x)23; nb0_3 = (u8x)7; na1_3 = (u8x)10; nb1_3 = (u8x)10; km0_4 = (u16x)65535; km1_4 = (u16x)61647; na0_4 = (u8x)13; nb0_4 = (u8x)13; na1_4 = (u8x)7; nb1_4 = (u8x)10; km0_5 = (u16x)0; km1_5 = (u16x)0; na0_5 = (u8x)0; nb0_5 = (u8x)0; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            case 2: km0_0 = (u16x)0; km1_0 = (u16x)52419; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)7; nb1_0 = (u8x)7; km0_1 = (u16x)34133; km1_1 = (u16x)42963; na0_1 = (u8x)10; nb0_1 = (u8x)13; na1_1 = (u8x)17; nb1_1 = (u8x)17; km0_2 = (u16x)46687; km1_2 = (u16x)65535; na0_2 = (u8x)17; nb0_2 = (u8x)20; na1_2 = (u8x)13; nb1_2 = (u8x)13; km0_3 = (u16x)62351; km1_3 = (u16x)58451; na0_3 = (u8x)20; nb0_3 = (u8x)17; na1_3 = (u8x)13; nb1_3 = (u8x)13; km0_4 = (u16x)53247; km1_4 = (u16x)52479; na0_4 = (u8x)10; nb0_4 = (u8x)13; na1_4 = (u8x)7; nb1_4 = (u8x)13; km0_5 = (u16x)64719; km1_5 = (u16x)16143; na0_5 = (u8x)10; nb0_5 = (u8x)10; na1_5 = (u8x)10; nb1_5 = (u8x)7; break;
+            case 3: km0_0 = (u16x)61596; km1_0 = (u16x)64767; na0_0 = (u8x)7; nb0_0 = (u8x)7; na1_0 = (u8x)10; nb1_0 = (u8x)13; km0_1 = (u16x)44127; km1_1 = (u16x)63447; na0_1 = (u8x)13; nb0_1 = (u8x)20; na1_1 = (u8x)23; nb1_1 = (u8x)20; km0_2 = (u16x)65503; km1_2 = (u16x)40927; na0_2 = (u8x)26; nb0_2 = (u8x)23; na1_2 = (u8x)20; nb1_2 = (u8x)23; km0_3 = (u16x)65535; km1_3 = (u16x)57303; na0_3 = (u8x)13; nb0_3 = (u8x)13; na1_3 = (u8x)23; nb1_3 = (u8x)20; km0_4 = (u16x)59351; km1_4 = (u16x)62845; na0_4 = (u8x)20; nb0_4 = (u8x)20; na1_4 = (u8x)20; nb1_4 = (u8x)20; km0_5 = (u16x)60702; km1_5 = (u16x)64767; na0_5 = (u8x)20; nb0_5 = (u8x)13; na1_5 = (u8x)10; nb1_5 = (u8x)13; break;
+            case 4: km0_0 = (u16x)41036; km1_0 = (u16x)65535; na0_0 = (u8x)7; nb0_0 = (u8x)10; na1_0 = (u8x)13; nb1_0 = (u8x)13; km0_1 = (u16x)42719; km1_1 = (u16x)63439; na0_1 = (u8x)13; nb0_1 = (u8x)23; na1_1 = (u8x)23; nb1_1 = (u8x)20; km0_2 = (u16x)65535; km1_2 = (u16x)63487; na0_2 = (u8x)26; nb0_2 = (u8x)26; na1_2 = (u8x)23; nb1_2 = (u8x)26; km0_3 = (u16x)65535; km1_3 = (u16x)65535; na0_3 = (u8x)13; nb0_3 = (u8x)13; na1_3 = (u8x)26; nb1_3 = (u8x)26; km0_4 = (u16x)47071; km1_4 = (u16x)53206; na0_4 = (u8x)20; nb0_4 = (u8x)23; na1_4 = (u8x)20; nb1_4 = (u8x)17; km0_5 = (u16x)64767; km1_5 = (u16x)64767; na0_5 = (u8x)10; nb0_5 = (u8x)13; na1_5 = (u8x)10; nb1_5 = (u8x)13; break;
+            case 5: km0_0 = (u16x)64719; km1_0 = (u16x)65535; na0_0 = (u8x)10; nb0_0 = (u8x)10; na1_0 = (u8x)13; nb1_0 = (u8x)13; km0_1 = (u16x)64991; km1_1 = (u16x)65535; na0_1 = (u8x)23; nb0_1 = (u8x)23; na1_1 = (u8x)13; nb1_1 = (u8x)13; km0_2 = (u16x)61437; km1_2 = (u16x)63454; na0_2 = (u8x)23; nb0_2 = (u8x)23; na1_2 = (u8x)23; nb1_2 = (u8x)20; km0_3 = (u16x)65247; km1_3 = (u16x)65247; na0_3 = (u8x)23; nb0_3 = (u8x)23; na1_3 = (u8x)23; nb1_3 = (u8x)23; km0_4 = (u16x)65487; km1_4 = (u16x)26495; na0_4 = (u8x)26; nb0_4 = (u8x)20; na1_4 = (u8x)17; nb1_4 = (u8x)23; km0_5 = (u16x)62815; km1_5 = (u16x)9567; na0_5 = (u8x)20; nb0_5 = (u8x)20; na1_5 = (u8x)10; nb1_5 = (u8x)20; break;
+            case 6: km0_0 = (u16x)0; km1_0 = (u16x)63199; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)20; nb1_0 = (u8x)23; km0_1 = (u16x)63231; km1_1 = (u16x)65503; na0_1 = (u8x)20; nb0_1 = (u8x)26; na1_1 = (u8x)26; nb1_1 = (u8x)23; km0_2 = (u16x)65502; km1_2 = (u16x)61439; na0_2 = (u8x)26; nb0_2 = (u8x)20; na1_2 = (u8x)23; nb1_2 = (u8x)26; km0_3 = (u16x)63215; km1_3 = (u16x)59358; na0_3 = (u8x)20; nb0_3 = (u8x)23; na1_3 = (u8x)20; nb1_3 = (u8x)20; km0_4 = (u16x)59351; km1_4 = (u16x)61343; na0_4 = (u8x)20; nb0_4 = (u8x)20; na1_4 = (u8x)23; nb1_4 = (u8x)20; km0_5 = (u16x)63069; km1_5 = (u16x)0; na0_5 = (u8x)20; nb0_5 = (u8x)17; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            case 7: km0_0 = (u16x)58381; km1_0 = (u16x)63062; na0_0 = (u8x)13; nb0_0 = (u8x)10; na1_0 = (u8x)20; nb1_0 = (u8x)13; km0_1 = (u16x)63359; km1_1 = (u16x)61311; na0_1 = (u8x)23; nb0_1 = (u8x)23; na1_1 = (u8x)23; nb1_1 = (u8x)23; km0_2 = (u16x)63487; km1_2 = (u16x)63455; na0_2 = (u8x)23; nb0_2 = (u8x)26; na1_2 = (u8x)23; nb1_2 = (u8x)23; km0_3 = (u16x)61439; km1_3 = (u16x)53212; na0_3 = (u8x)23; nb0_3 = (u8x)26; na1_3 = (u8x)20; nb1_3 = (u8x)17; km0_4 = (u16x)55167; km1_4 = (u16x)51029; na0_4 = (u8x)20; nb0_4 = (u8x)23; na1_4 = (u8x)17; nb1_4 = (u8x)13; km0_5 = (u16x)65532; km1_5 = (u16x)0; na0_5 = (u8x)13; nb0_5 = (u8x)10; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            case 8: km0_0 = (u16x)0; km1_0 = (u16x)42050; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)10; nb1_0 = (u8x)7; km0_1 = (u16x)62847; km1_1 = (u16x)63357; na0_1 = (u8x)20; nb0_1 = (u8x)23; na1_1 = (u8x)23; nb1_1 = (u8x)20; km0_2 = (u16x)63455; km1_2 = (u16x)65535; na0_2 = (u8x)23; nb0_2 = (u8x)23; na1_2 = (u8x)13; nb1_2 = (u8x)13; km0_3 = (u16x)59359; km1_3 = (u16x)59227; na0_3 = (u8x)20; nb0_3 = (u8x)23; na1_3 = (u8x)20; nb1_3 = (u8x)17; km0_4 = (u16x)51167; km1_4 = (u16x)54857; na0_4 = (u8x)17; nb0_4 = (u8x)23; na1_4 = (u8x)17; nb1_4 = (u8x)10; km0_5 = (u16x)64767; km1_5 = (u16x)15615; na0_5 = (u8x)10; nb0_5 = (u8x)13; na1_5 = (u8x)7; nb1_5 = (u8x)13; break;
+            case 9: km0_0 = (u16x)204; km1_0 = (u16x)65523; na0_0 = (u8x)0; nb0_0 = (u8x)7; na1_0 = (u8x)13; nb1_0 = (u8x)10; km0_1 = (u16x)58828; km1_1 = (u16x)62797; na0_1 = (u8x)17; nb0_1 = (u8x)13; na1_1 = (u8x)20; nb1_1 = (u8x)13; km0_2 = (u16x)59359; km1_2 = (u16x)63434; na0_2 = (u8x)20; nb0_2 = (u8x)23; na1_2 = (u8x)23; nb1_2 = (u8x)13; km0_3 = (u16x)63066; km1_3 = (u16x)42061; na0_3 = (u8x)20; nb0_3 = (u8x)13; na1_3 = (u8x)10; nb1_3 = (u8x)13; km0_4 = (u16x)65487; km1_4 = (u16x)64623; na0_4 = (u8x)13; nb0_4 = (u8x)10; na1_4 = (u8x)10; nb1_4 = (u8x)10; km0_5 = (u16x)52428; km1_5 = (u16x)0; na0_5 = (u8x)7; nb0_5 = (u8x)7; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            case 10: km0_0 = (u16x)0; km1_0 = (u16x)50184; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)10; nb1_0 = (u8x)4; km0_1 = (u16x)65535; km1_1 = (u16x)65535; na0_1 = (u8x)13; nb0_1 = (u8x)13; na1_1 = (u8x)13; nb1_1 = (u8x)13; km0_2 = (u16x)65535; km1_2 = (u16x)25925; na0_2 = (u8x)13; nb0_2 = (u8x)13; na1_2 = (u8x)13; nb1_2 = (u8x)10; km0_3 = (u16x)50754; km1_3 = (u16x)4095; na0_3 = (u8x)13; nb0_3 = (u8x)7; na1_3 = (u8x)7; nb1_3 = (u8x)13; km0_4 = (u16x)53247; km1_4 = (u16x)52287; na0_4 = (u8x)10; nb0_4 = (u8x)13; na1_4 = (u8x)7; nb1_4 = (u8x)10; km0_5 = (u16x)52239; km1_5 = (u16x)0; na0_5 = (u8x)7; nb0_5 = (u8x)7; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            default: km0_0 = (u16x)0; km1_0 = (u16x)0; na0_0 = (u8x)0; nb0_0 = (u8x)0; na1_0 = (u8x)0; nb1_0 = (u8x)0; km0_1 = (u16x)0; km1_1 = (u16x)53247; na0_1 = (u8x)0; nb0_1 = (u8x)0; na1_1 = (u8x)10; nb1_1 = (u8x)13; km0_2 = (u16x)0; km1_2 = (u16x)54607; na0_2 = (u8x)0; nb0_2 = (u8x)0; na1_2 = (u8x)17; nb1_2 = (u8x)17; km0_3 = (u16x)0; km1_3 = (u16x)52287; na0_3 = (u8x)0; nb0_3 = (u8x)0; na1_3 = (u8x)7; nb1_3 = (u8x)10; km0_4 = (u16x)0; km1_4 = (u16x)0; na0_4 = (u8x)0; nb0_4 = (u8x)0; na1_4 = (u8x)0; nb1_4 = (u8x)0; km0_5 = (u16x)0; km1_5 = (u16x)0; na0_5 = (u8x)0; nb0_5 = (u8x)0; na1_5 = (u8x)0; nb1_5 = (u8x)0; break;
+            }
+            u16x kq0, kq1, kra, krb; u8x nqa0, nqb0, nqa1, nqb1;      /* kra, krb: FC1 words of the first pooled row of the row pair */
+            switch ((uint32_t)mq) {
+            case 0: ka0 = (u16x)(z16 + (u16x)7488); ko0 = (u16x)5184; ka1 = (u16x)16352; ko1 = (u16x)15424; kra = (u16x)37; krb = (u16x)44; kq0 = km0_0; kq1 = km1_0; nqa0 = na0_0; nqb0 = nb0_0; nqa1 = na1_0; nqb1 = nb1_0; break;
+            case 1: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)65520; ko1 = (u16x)50224; kra = (u16x)159; krb = (u16x)184; kq0 = km0_1; kq1 = km1_1; nqa0 = na0_1; nqb0 = nb0_1; nqa1 = na1_1; nqb1 = nb1_1; break;
+            case 2: ka0 = (u16x)32736; ko0 = (u16x)16416; ka1 = (u16x)16368; ko1 = (u16x)8320; kra = (u16x)207; krb = (u16x)210; kq0 = km0_2; kq1 = km1_2; nqa0 = na0_2; nqb0 = nb0_2; nqa1 = na1_2; nqb1 = nb1_2; break;
+            case 3: ka0 = (u16x)32736; ko0 = (u16x)6144; ka1 = (u16x)65520; ko1 = (u16x)49200; kra = (u16x)188; krb = (u16x)165; kq0 = km0_3; kq1 = km1_3; nqa0 = na0_3; nqb0 = nb0_3; nqa1 = na1_3; nqb1 = nb1_3; break;
+            case 4: ka0 = (u16x)32736; ko0 = (u16x)24672; ka1 = (u16x)32736; ko1 = (u16x)24672; kra = (u16x)169; krb = (u16x)178; kq0 = km0_4; kq1 = km1_4; nqa0 = na0_4; nqb0 = nb0_4; nqa1 = na1_4; nqb1 = nb1_4; break;
+            default: ka0 = (u16x)16352; ko0 = (u16x)10720; ka1 = (u16x)15488; ko1 = (u16x)14464; kra = (u16x)117; krb = (u16x)110; kq0 = km0_5; kq1 = km1_5; nqa0 = na0_5; nqb0 = nb0_5; nqa1 = na1_5; nqb1 = nb1_5; break;
             }
             bool sz = stq == (u8x)0;
             u16x xa0 = sz ? ka0 : ma0, xo0 = sz ? ko0 : mo0, xa1 = sz ? ka1 : ma1, xo1 = sz ? ko1 : mo1;
@@ -463,121 +482,91 @@ void gemm() {
             a1 = (s16x)xa1 < (s16x)0 ? (u8x)1 : z8; ma1 = xa1 + (zf ? z16 : xa1);
             o1 = (s16x)xo1 < (s16x)0 ? (u8x)1 : z8; mo1 = xo1 + (zf ? z16 : xo1);
             bool lastb = stq == (u8x)11;
+            u8x lstp = sz ? (u8x)1 : z8;                                    /* first step of a row pair */
             lstv = lastb ? (u8x)1 : z8;
             anyv = a0 != (u8x)0 ? (u8x)1 : a1;
-            ld0 = a0; ld0b = a0 > o0 ? (u8x)1 : z8; ld1 = a1; ld1b = a1 > o1 ? (u8x)1 : z8;
             finv = (u8x)(mq + lstv) == (u8x)6 ? (u8x)1 : z8;                 /* last step of the last row pair */
-            bool ldp = !lastb; uint32_t *pu_n, *pl_n;
-            pu_n = lastb ? pl - 11 : pu + 1; pl_n = lastb ? pu + 165 : pl + 1;
             stq = lastb ? z8 : stq + (u8x)1; mq = mq + lstv;
+            bool sz2 = lstp != (u8x)0;
+            qa0 = sz2 ? sa1 : sa0; qb0 = sz2 ? sb1 : sb0; qa1 = sz2 ? sa1 + (uint32_t)kra : sa1; qb1 = sz2 ? sb1 + (uint32_t)krb : sb1;
+            la0 = nqa0; lb0 = nqb0; la1 = nqa1; lb1 = nqb1;
+            sa0 = qa0 + (uint32_t)nqa0; sb0 = qb0 + (uint32_t)nqb0; sa1 = qa1 + (uint32_t)nqa1; sb1 = qb1 + (uint32_t)nqb1;
+            mk0 = kq0; mk1 = kq1; tq = tq + 1u;
+        }
+        if (la0 > (u8x)0) { fw_0_0_0 = qa0[0]; fw_0_0_1 = qa0[1]; fw_0_0_2 = qa0[2]; fw_0_0_3 = qa0[3]; }
+        if (la0 > (u8x)4) { fw_0_0_4 = qa0[4]; fw_0_0_5 = qa0[5]; fw_0_0_6 = qa0[6]; }
+        if (la0 > (u8x)7) { fw_0_0_7 = qa0[7]; fw_0_0_8 = qa0[8]; fw_0_0_9 = qa0[9]; }
+        if (la0 > (u8x)10) { fw_0_0_10 = qa0[10]; fw_0_0_11 = qa0[11]; fw_0_0_12 = qa0[12]; }
+        if (la0 > (u8x)13) { fw_0_0_13 = qa0[13]; fw_0_0_14 = qa0[14]; fw_0_0_15 = qa0[15]; fw_0_0_16 = qa0[16]; }
+        if (la0 > (u8x)17) { fw_0_0_17 = qa0[17]; fw_0_0_18 = qa0[18]; fw_0_0_19 = qa0[19]; }
+        if (la0 > (u8x)20) { fw_0_0_20 = qa0[20]; fw_0_0_21 = qa0[21]; fw_0_0_22 = qa0[22]; }
+        if (la0 > (u8x)23) { fw_0_0_23 = qa0[23]; fw_0_0_24 = qa0[24]; fw_0_0_25 = qa0[25]; }
+        if (lb0 > (u8x)0) { fw_0_1_0 = qb0[0]; fw_0_1_1 = qb0[1]; fw_0_1_2 = qb0[2]; fw_0_1_3 = qb0[3]; }
+        if (lb0 > (u8x)4) { fw_0_1_4 = qb0[4]; fw_0_1_5 = qb0[5]; fw_0_1_6 = qb0[6]; }
+        if (lb0 > (u8x)7) { fw_0_1_7 = qb0[7]; fw_0_1_8 = qb0[8]; fw_0_1_9 = qb0[9]; }
+        if (lb0 > (u8x)10) { fw_0_1_10 = qb0[10]; fw_0_1_11 = qb0[11]; fw_0_1_12 = qb0[12]; }
+        if (lb0 > (u8x)13) { fw_0_1_13 = qb0[13]; fw_0_1_14 = qb0[14]; fw_0_1_15 = qb0[15]; fw_0_1_16 = qb0[16]; }
+        if (lb0 > (u8x)17) { fw_0_1_17 = qb0[17]; fw_0_1_18 = qb0[18]; fw_0_1_19 = qb0[19]; }
+        if (lb0 > (u8x)20) { fw_0_1_20 = qb0[20]; fw_0_1_21 = qb0[21]; fw_0_1_22 = qb0[22]; }
+        if (lb0 > (u8x)23) { fw_0_1_23 = qb0[23]; fw_0_1_24 = qb0[24]; fw_0_1_25 = qb0[25]; }
+        if (la1 > (u8x)0) { fw_1_0_0 = qa1[0]; fw_1_0_1 = qa1[1]; fw_1_0_2 = qa1[2]; fw_1_0_3 = qa1[3]; }
+        if (la1 > (u8x)4) { fw_1_0_4 = qa1[4]; fw_1_0_5 = qa1[5]; fw_1_0_6 = qa1[6]; }
+        if (la1 > (u8x)7) { fw_1_0_7 = qa1[7]; fw_1_0_8 = qa1[8]; fw_1_0_9 = qa1[9]; }
+        if (la1 > (u8x)10) { fw_1_0_10 = qa1[10]; fw_1_0_11 = qa1[11]; fw_1_0_12 = qa1[12]; }
+        if (la1 > (u8x)13) { fw_1_0_13 = qa1[13]; fw_1_0_14 = qa1[14]; fw_1_0_15 = qa1[15]; fw_1_0_16 = qa1[16]; }
+        if (la1 > (u8x)17) { fw_1_0_17 = qa1[17]; fw_1_0_18 = qa1[18]; fw_1_0_19 = qa1[19]; }
+        if (la1 > (u8x)20) { fw_1_0_20 = qa1[20]; fw_1_0_21 = qa1[21]; fw_1_0_22 = qa1[22]; }
+        if (la1 > (u8x)23) { fw_1_0_23 = qa1[23]; fw_1_0_24 = qa1[24]; fw_1_0_25 = qa1[25]; }
+        if (lb1 > (u8x)0) { fw_1_1_0 = qb1[0]; fw_1_1_1 = qb1[1]; fw_1_1_2 = qb1[2]; fw_1_1_3 = qb1[3]; }
+        if (lb1 > (u8x)4) { fw_1_1_4 = qb1[4]; fw_1_1_5 = qb1[5]; fw_1_1_6 = qb1[6]; }
+        if (lb1 > (u8x)7) { fw_1_1_7 = qb1[7]; fw_1_1_8 = qb1[8]; fw_1_1_9 = qb1[9]; }
+        if (lb1 > (u8x)10) { fw_1_1_10 = qb1[10]; fw_1_1_11 = qb1[11]; fw_1_1_12 = qb1[12]; }
+        if (lb1 > (u8x)13) { fw_1_1_13 = qb1[13]; fw_1_1_14 = qb1[14]; fw_1_1_15 = qb1[15]; fw_1_1_16 = qb1[16]; }
+        if (lb1 > (u8x)17) { fw_1_1_17 = qb1[17]; fw_1_1_18 = qb1[18]; fw_1_1_19 = qb1[19]; }
+        if (lb1 > (u8x)20) { fw_1_1_20 = qb1[20]; fw_1_1_21 = qb1[21]; fw_1_1_22 = qb1[22]; }
+        if (lb1 > (u8x)23) { fw_1_1_23 = qb1[23]; fw_1_1_24 = qb1[24]; fw_1_1_25 = qb1[25]; }
+        if (jq == (u8x)0) {                                             /* the pixel words of the step: read last */
+            bool lastb2 = lstv != (u8x)0;
+            bool ldu = lstv == (u8x)0, ldl = lstv == (u8x)0;
             uint32_t lu_0 = pu[0], ll_0 = pl[0];
-            nu_0 = ldp ? lu_0 : 0u; nl_0 = ldp ? ll_0 : 0u;
+            nu_0 = ldu ? lu_0 : 0u; nl_0 = ldl ? ll_0 : 0u;
             uint32_t lu_1 = pu[11], ll_1 = pl[11];
-            nu_1 = ldp ? lu_1 : 0u; nl_1 = ldp ? ll_1 : 0u;
+            nu_1 = ldu ? lu_1 : 0u; nl_1 = ldl ? ll_1 : 0u;
             uint32_t lu_2 = pu[22], ll_2 = pl[22];
-            nu_2 = ldp ? lu_2 : 0u; nl_2 = ldp ? ll_2 : 0u;
+            nu_2 = ldu ? lu_2 : 0u; nl_2 = ldl ? ll_2 : 0u;
             uint32_t lu_3 = pu[33], ll_3 = pl[33];
-            nu_3 = ldp ? lu_3 : 0u; nl_3 = ldp ? ll_3 : 0u;
+            nu_3 = ldu ? lu_3 : 0u; nl_3 = ldl ? ll_3 : 0u;
             uint32_t lu_4 = pu[44], ll_4 = pl[44];
-            nu_4 = ldp ? lu_4 : 0u; nl_4 = ldp ? ll_4 : 0u;
+            nu_4 = ldu ? lu_4 : 0u; nl_4 = ldl ? ll_4 : 0u;
             uint32_t lu_5 = pu[55], ll_5 = pl[55];
-            nu_5 = ldp ? lu_5 : 0u; nl_5 = ldp ? ll_5 : 0u;
+            nu_5 = ldu ? lu_5 : 0u; nl_5 = ldl ? ll_5 : 0u;
             uint32_t lu_6 = pu[66], ll_6 = pl[66];
-            nu_6 = ldp ? lu_6 : 0u; nl_6 = ldp ? ll_6 : 0u;
+            nu_6 = ldu ? lu_6 : 0u; nl_6 = ldl ? ll_6 : 0u;
             uint32_t lu_7 = pu[77], ll_7 = pl[77];
-            nu_7 = ldp ? lu_7 : 0u; nl_7 = ldp ? ll_7 : 0u;
+            nu_7 = ldu ? lu_7 : 0u; nl_7 = ldl ? ll_7 : 0u;
             uint32_t lu_8 = pu[88], ll_8 = pl[88];
-            nu_8 = ldp ? lu_8 : 0u; nl_8 = ldp ? ll_8 : 0u;
+            nu_8 = ldu ? lu_8 : 0u; nl_8 = ldl ? ll_8 : 0u;
             uint32_t lu_9 = pu[99], ll_9 = pl[99];
-            nu_9 = ldp ? lu_9 : 0u; nl_9 = ldp ? ll_9 : 0u;
+            nu_9 = ldu ? lu_9 : 0u; nl_9 = ldl ? ll_9 : 0u;
             uint32_t lu_10 = pu[110], ll_10 = pl[110];
-            nu_10 = ldp ? lu_10 : 0u; nl_10 = ldp ? ll_10 : 0u;
+            nu_10 = ldu ? lu_10 : 0u; nl_10 = ldl ? ll_10 : 0u;
             uint32_t lu_11 = pu[121], ll_11 = pl[121];
-            nu_11 = ldp ? lu_11 : 0u; nl_11 = ldp ? ll_11 : 0u;
+            nu_11 = ldu ? lu_11 : 0u; nl_11 = ldl ? ll_11 : 0u;
             uint32_t lu_12 = pu[132], ll_12 = pl[132];
-            nu_12 = ldp ? lu_12 : 0u; nl_12 = ldp ? ll_12 : 0u;
+            nu_12 = ldu ? lu_12 : 0u; nl_12 = ldl ? ll_12 : 0u;
             uint32_t lu_13 = pu[143], ll_13 = pl[143];
-            nu_13 = ldp ? lu_13 : 0u; nl_13 = ldp ? ll_13 : 0u;
+            nu_13 = ldu ? lu_13 : 0u; nl_13 = ldl ? ll_13 : 0u;
             uint32_t lu_14 = pu[154], ll_14 = pl[154];
-            nu_14 = ldp ? lu_14 : 0u; nl_14 = ldp ? ll_14 : 0u;
+            nu_14 = ldu ? lu_14 : 0u; nl_14 = ldl ? ll_14 : 0u;
             uint32_t lu_15 = pu[165], ll_15 = pl[165];
-            nu_15 = ldp ? lu_15 : 0u; nl_15 = ldp ? ll_15 : 0u;
-            uint32_t *fa1 = a0 != (u8x)0 ? (o0 != (u8x)0 ? fa + 13 : fa + 26) : fa, *fb1 = a0 != (u8x)0 ? (o0 != (u8x)0 ? fb + 13 : fb + 26) : fb;
-            uint32_t *fa2 = a1 != (u8x)0 ? (o1 != (u8x)0 ? fa1 + 13 : fa1 + 26) : fa1, *fb2 = a1 != (u8x)0 ? (o1 != (u8x)0 ? fb1 + 13 : fb1 + 26) : fb1;
-            qa0 = fa; qb0 = fb; qa1 = fa1; qb1 = fb1;
-            pu = pu_n; pl = pl_n; fa = fa2; fb = fb2; tq = tq + 1u;
-        }
-        if (ld0 != (u8x)0) {
-            fw_0_0_0 = qa0[0]; fw_0_1_0 = qb0[0];
-            fw_0_0_1 = qa0[1]; fw_0_1_1 = qb0[1];
-            fw_0_0_2 = qa0[2]; fw_0_1_2 = qb0[2];
-            fw_0_0_3 = qa0[3]; fw_0_1_3 = qb0[3];
-            fw_0_0_4 = qa0[4]; fw_0_1_4 = qb0[4];
-            fw_0_0_5 = qa0[5]; fw_0_1_5 = qb0[5];
-            fw_0_0_6 = qa0[6]; fw_0_1_6 = qb0[6];
-            fw_0_0_7 = qa0[7]; fw_0_1_7 = qb0[7];
-            fw_0_0_8 = qa0[8]; fw_0_1_8 = qb0[8];
-            fw_0_0_9 = qa0[9]; fw_0_1_9 = qb0[9];
-            fw_0_0_10 = qa0[10]; fw_0_1_10 = qb0[10];
-            fw_0_0_11 = qa0[11]; fw_0_1_11 = qb0[11];
-            fw_0_0_12 = qa0[12]; fw_0_1_12 = qb0[12];
-        }
-        if (ld0b != (u8x)0) {                                          /* second half: cells with 2-bit codes */
-            fw_0_0_13 = qa0[13]; fw_0_1_13 = qb0[13];
-            fw_0_0_14 = qa0[14]; fw_0_1_14 = qb0[14];
-            fw_0_0_15 = qa0[15]; fw_0_1_15 = qb0[15];
-            fw_0_0_16 = qa0[16]; fw_0_1_16 = qb0[16];
-            fw_0_0_17 = qa0[17]; fw_0_1_17 = qb0[17];
-            fw_0_0_18 = qa0[18]; fw_0_1_18 = qb0[18];
-            fw_0_0_19 = qa0[19]; fw_0_1_19 = qb0[19];
-            fw_0_0_20 = qa0[20]; fw_0_1_20 = qb0[20];
-            fw_0_0_21 = qa0[21]; fw_0_1_21 = qb0[21];
-            fw_0_0_22 = qa0[22]; fw_0_1_22 = qb0[22];
-            fw_0_0_23 = qa0[23]; fw_0_1_23 = qb0[23];
-            fw_0_0_24 = qa0[24]; fw_0_1_24 = qb0[24];
-            fw_0_0_25 = qa0[25]; fw_0_1_25 = qb0[25];
-        }
-        if (ld1 != (u8x)0) {
-            fw_1_0_0 = qa1[0]; fw_1_1_0 = qb1[0];
-            fw_1_0_1 = qa1[1]; fw_1_1_1 = qb1[1];
-            fw_1_0_2 = qa1[2]; fw_1_1_2 = qb1[2];
-            fw_1_0_3 = qa1[3]; fw_1_1_3 = qb1[3];
-            fw_1_0_4 = qa1[4]; fw_1_1_4 = qb1[4];
-            fw_1_0_5 = qa1[5]; fw_1_1_5 = qb1[5];
-            fw_1_0_6 = qa1[6]; fw_1_1_6 = qb1[6];
-            fw_1_0_7 = qa1[7]; fw_1_1_7 = qb1[7];
-            fw_1_0_8 = qa1[8]; fw_1_1_8 = qb1[8];
-            fw_1_0_9 = qa1[9]; fw_1_1_9 = qb1[9];
-            fw_1_0_10 = qa1[10]; fw_1_1_10 = qb1[10];
-            fw_1_0_11 = qa1[11]; fw_1_1_11 = qb1[11];
-            fw_1_0_12 = qa1[12]; fw_1_1_12 = qb1[12];
-        }
-        if (ld1b != (u8x)0) {                                          /* second half: cells with 2-bit codes */
-            fw_1_0_13 = qa1[13]; fw_1_1_13 = qb1[13];
-            fw_1_0_14 = qa1[14]; fw_1_1_14 = qb1[14];
-            fw_1_0_15 = qa1[15]; fw_1_1_15 = qb1[15];
-            fw_1_0_16 = qa1[16]; fw_1_1_16 = qb1[16];
-            fw_1_0_17 = qa1[17]; fw_1_1_17 = qb1[17];
-            fw_1_0_18 = qa1[18]; fw_1_1_18 = qb1[18];
-            fw_1_0_19 = qa1[19]; fw_1_1_19 = qb1[19];
-            fw_1_0_20 = qa1[20]; fw_1_1_20 = qb1[20];
-            fw_1_0_21 = qa1[21]; fw_1_1_21 = qb1[21];
-            fw_1_0_22 = qa1[22]; fw_1_1_22 = qb1[22];
-            fw_1_0_23 = qa1[23]; fw_1_1_23 = qb1[23];
-            fw_1_0_24 = qa1[24]; fw_1_1_24 = qb1[24];
-            fw_1_0_25 = qa1[25]; fw_1_1_25 = qb1[25];
+            nu_15 = ldu ? lu_15 : 0u; nl_15 = ldl ? ll_15 : 0u;
+            uint32_t *pu_n = lastb2 ? pl - 11 : pu + 1;
+            uint32_t *pl_n = lastb2 ? pu + 165 : pl + 1;
+            pu = pu_n; pl = pl_n;
         }
         uint32_t gJ = gP;
         gJ = (gJ < h0) ? junk : nu_15;
         gJ = (gJ < h0) ? junk : nl_15;
-        gJ = (gJ < h0) ? junk : fw_0_0_12;
-        gJ = (gJ < h0) ? junk : fw_0_1_12;
-        gJ = (gJ < h0) ? junk : fw_0_0_25;
-        gJ = (gJ < h0) ? junk : fw_0_1_25;
-        gJ = (gJ < h0) ? junk : fw_1_0_12;
-        gJ = (gJ < h0) ? junk : fw_1_1_12;
-        gJ = (gJ < h0) ? junk : fw_1_0_25;
-        gJ = (gJ < h0) ? junk : fw_1_1_25;
         uint32_t jx = (uint32_t)jq;
         uint32_t wu0 = g2u_0, wu1 = g1u_0, wu2 = nu_0, wl0 = g2l_0, wl1 = g1l_0, wl2 = nl_0;   /* window of this image: u = rows 0..3, l = rows 4..7 */
         u8x anyg = (gJ < h0) ? z8 : anyv;
@@ -780,6 +769,7 @@ void gemm() {
                         }
                         if (pcm == (u8x)3) {                                 /* fourth position of the cell: max pool is complete */
                             u8x pq_15 = (u8x)0, pq_14 = (u8x)0, pq_13 = (u8x)0, pq_12 = (u8x)0, pq_11 = (u8x)0, pq_10 = (u8x)0, pq_9 = (u8x)0, pq_8 = (u8x)0, pq_7 = (u8x)0, pq_6 = (u8x)0, pq_5 = (u8x)0, pq_4 = (u8x)0, pq_3 = (u8x)0, pq_2 = (u8x)0, pq_1 = (u8x)0, pq_0 = (u8x)0;
+                            u8x gq = z8;                                       /* exists when all pooled values of the cell do (see fc1_rows) */
                             for (int q = 0; q < 16; q++) {                           /* channel 15 - q */
                                 uint32_t bz; bool ma0, ma1, ma2, ma3, ma4;
                                 switch (q) {
@@ -817,66 +807,80 @@ void gemm() {
                                 bool rag0 = ragx1 >= (uint32_t)256u;
                                 u8x pa = z8 + (rag0 ? (u8x)128 : z8) + (rag1 ? (u8x)64 : z8) + (rag2 ? (u8x)32 : z8) + (rag3 ? (u8x)16 : z8) + (rag4 ? (u8x)8 : z8);
                                 pq_0 = pq_1; pq_1 = pq_2; pq_2 = pq_3; pq_3 = pq_4; pq_4 = pq_5; pq_5 = pq_6; pq_6 = pq_7; pq_7 = pq_8; pq_8 = pq_9; pq_9 = pq_10; pq_10 = pq_11; pq_11 = pq_12; pq_12 = pq_13; pq_13 = pq_14; pq_14 = pq_15; pq_15 = pa;
+                                gq = ((uint32_t)gq < h0) ? z8 : pa;
                                 mx_0 = mx_1; mx_1 = mx_2; mx_2 = mx_3; mx_3 = mx_4; mx_4 = mx_5; mx_5 = mx_6; mx_6 = mx_7; mx_7 = mx_8; mx_8 = mx_9; mx_9 = mx_10; mx_10 = mx_11; mx_11 = mx_12; mx_12 = mx_13; mx_13 = mx_14; mx_14 = mx_15; mx_15 = z16;
                             }
                             u8x ob = (n < 36) ? o1 : o0;                           /* 1: cell with 1-bit codes */
-                            uint32_t fgb = (n < 36) ? 52u : h0;                    /* first word of the cell in the multiplexer below */
-                            u8x fa26 = (u8x)0, flf = (u8x)0, fst = (u8x)0, fch = (u8x)0;
-                            uint32_t fw = h0, fsh = h0, P2h = h0, P2l = h0, P1h = h0, P1l = h0;
-                            for (int fi = 0; fi < 416; fi++) {
-                                if (fa26 == (u8x)0) {                                /* next channel: operands from its pooled value */
-                                    u8x pv;
-                                    switch ((uint32_t)fch) {
-                                    case 0: pv = pq_15; break;
-                                    case 1: pv = pq_14; break;
-                                    case 2: pv = pq_13; break;
-                                    case 3: pv = pq_12; break;
-                                    case 4: pv = pq_11; break;
-                                    case 5: pv = pq_10; break;
-                                    case 6: pv = pq_9; break;
-                                    case 7: pv = pq_8; break;
-                                    case 8: pv = pq_7; break;
-                                    case 9: pv = pq_6; break;
-                                    case 10: pv = pq_5; break;
-                                    case 11: pv = pq_4; break;
-                                    case 12: pv = pq_3; break;
-                                    case 13: pv = pq_2; break;
-                                    case 14: pv = pq_1; break;
-                                    default: pv = pq_0; break;
-                                    }
-                                    bool e0 = (s8x)pv < (s8x)0; u8x pv0 = pv + (zf ? z8 : pv);
-                                    bool e1 = (s8x)pv0 < (s8x)0; u8x pv1 = pv0 + (zf ? z8 : pv0);
-                                    bool e2 = (s8x)pv1 < (s8x)0; u8x pv2 = pv1 + (zf ? z8 : pv1);
-                                    bool e3 = (s8x)pv2 < (s8x)0; u8x pv3 = pv2 + (zf ? z8 : pv2);
-                                    bool e4 = (s8x)pv3 < (s8x)0; u8x pv4 = pv3 + (zf ? z8 : pv3);
-                                    uint32_t l1 = h0 + (e0 ? 1u : h0) + (e1 ? 2u : h0) + (e2 ? 4u : h0) + (e3 ? 8u : h0) + (e4 ? 16u : h0);
-                                    uint32_t u1 = h0 + (e0 ? 65536u : h0) + (e1 ? 131072u : h0) + (e2 ? 262144u : h0) + (e3 ? 524288u : h0) + (e4 ? 1048576u : h0);
-                                    uint32_t n1 = h0 + (e0 ? 4294967295u : h0) + (e1 ? 4294967294u : h0) + (e2 ? 4294967292u : h0) + (e3 ? 4294967288u : h0) + (e4 ? 4294967280u : h0);
-                                    uint32_t n2 = n1 + (zf ? junk : n1);
-                                    rg_0_26 = rg_0_26 + n2 + (ob != (u8x)0 ? h0 : n1);   /* minus the largest weight (3 or 2) times the value */
-                                    P2l = l1 + (zf ? junk : l1); P2h = u1 + (zf ? junk : u1); P1l = ob != (u8x)0 ? h0 : l1; P1h = ob != (u8x)0 ? h0 : u1;
-                                    fch = fch + (u8x)1;
+                            u16x km = ((uint32_t)gq < h0) ? z16 : ((n < 36) ? mk1 : mk0);   /* inputs in use, channel 0 on top; waits for the pooled values */
+                            uint32_t fgb = (n < 36) ? 52u : h0, fgh = (n < 36) ? 78u : 26u;   /* first word of the cell in the multiplexer below: channels 0-7, 8-15 */
+                            u8x fa26 = (u8x)0, flf = (u8x)0, fst = (u8x)0, fch = (u8x)0, fdone = (u8x)0;
+                            uint32_t fw = h0, fsh = h0, V3h = h0, V2h = h0, V1h = h0, V0h = h0;
+                            u8x V3l = (u8x)0, V2l = (u8x)0, V1l = (u8x)0, V0l = (u8x)0;
+                            do {
+                                if (fa26 == (u8x)0) {                                /* next input in use: operands from its pooled value */
+                                    u8x cont;
+                                    do {
+                                        bool kp = (s16x)km < (s16x)0; km = km + (zf ? z16 : km);
+                                        u8x pq;
+                                        switch ((uint32_t)fch) {
+                                        case 0: pq = pq_15; break;
+                                        case 1: pq = pq_14; break;
+                                        case 2: pq = pq_13; break;
+                                        case 3: pq = pq_12; break;
+                                        case 4: pq = pq_11; break;
+                                        case 5: pq = pq_10; break;
+                                        case 6: pq = pq_9; break;
+                                        case 7: pq = pq_8; break;
+                                        case 8: pq = pq_7; break;
+                                        case 9: pq = pq_6; break;
+                                        case 10: pq = pq_5; break;
+                                        case 11: pq = pq_4; break;
+                                        case 12: pq = pq_3; break;
+                                        case 13: pq = pq_2; break;
+                                        case 14: pq = pq_1; break;
+                                        default: pq = pq_0; break;
+                                        }
+                                        u8x pv = kp ? pq : z8;
+                                        bool e0 = (s8x)pv < (s8x)0; u8x pv0 = pv + (zf ? z8 : pv);
+                                        bool e1 = (s8x)pv0 < (s8x)0; u8x pv1 = pv0 + (zf ? z8 : pv0);
+                                        bool e2 = (s8x)pv1 < (s8x)0; u8x pv2 = pv1 + (zf ? z8 : pv1);
+                                        bool e3 = (s8x)pv2 < (s8x)0; u8x pv3 = pv2 + (zf ? z8 : pv2);
+                                        bool e4 = (s8x)pv3 < (s8x)0; u8x pv4 = pv3 + (zf ? z8 : pv3);
+                                        u8x l1 = z8 + (e0 ? (u8x)1 : z8) + (e1 ? (u8x)2 : z8) + (e2 ? (u8x)4 : z8) + (e3 ? (u8x)8 : z8) + (e4 ? (u8x)16 : z8);
+                                        uint32_t u1 = h0 + (e0 ? 65536u : h0) + (e1 ? 131072u : h0) + (e2 ? 262144u : h0) + (e3 ? 524288u : h0) + (e4 ? 1048576u : h0);
+                                        uint32_t n1 = h0 + (e0 ? 4294967295u : h0) + (e1 ? 4294967294u : h0) + (e2 ? 4294967292u : h0) + (e3 ? 4294967288u : h0) + (e4 ? 4294967280u : h0);
+                                        uint32_t n2 = n1 + (zf ? junk : n1);
+                                        rg_0_26 = rg_0_26 + n2 + (ob != (u8x)0 ? h0 : n1);   /* minus the largest weight (3 or 2) times the value */
+                                        u8x l2 = l1 + (zf ? z8 : l1); uint32_t u2 = u1 + (zf ? junk : u1);
+                                        u8x l3 = l2 + l1; uint32_t u3 = u2 + u1;
+                                        V3l = ob != (u8x)0 ? z8 : l3; V3h = ob != (u8x)0 ? h0 : u3; V2l = ob != (u8x)0 ? z8 : l2; V2h = ob != (u8x)0 ? h0 : u2;
+                                        V1l = ob != (u8x)0 ? l2 : z8; V1h = ob != (u8x)0 ? u2 : h0; V0l = ob != (u8x)0 ? l2 : l1; V0h = ob != (u8x)0 ? u2 : u1;
+                                        bool hb = fch == (u8x)8;                             /* channels 8-15: the words of the second scratchpad, from its first word */
+                                        fst = hb ? z8 : fst; fgb = hb ? fgh : fgb; flf = hb ? z8 : flf;
+                                        fch = fch + (u8x)1;
+                                        cont = fch + (kp ? (u8x)64 : z8);
+                                    } while (cont < (u8x)16);
                                 }
                                 u8x flq = flf + (u8x)255;
                                 if (flf == (u8x)0) {                                 /* next word of codes */
                                     uint32_t rel, fwn; u8x ush, ssh, nlf, wrp;
                                     switch ((uint32_t)fst + (ob != (u8x)0 ? 16u : h0)) {
-                                    case 0: rel = h0; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 1: rel = 1u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 2: rel = 2u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 3: rel = 12u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)0; break;
-                                    case 4: rel = 3u; ush = (u8x)0; ssh = (u8x)1; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 5: rel = 4u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 6: rel = 5u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 7: rel = 12u; ush = (u8x)1; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)0; break;
-                                    case 8: rel = 6u; ush = (u8x)0; ssh = (u8x)1; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 9: rel = 7u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 10: rel = 8u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 11: rel = 12u; ush = (u8x)1; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)0; break;
-                                    case 12: rel = 9u; ush = (u8x)0; ssh = (u8x)1; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 13: rel = 10u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 14: rel = 11u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
-                                    case 15: rel = 12u; ush = (u8x)1; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)1; break;
+                                    case 0: rel = 1u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 1: rel = 2u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 2: rel = 3u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 3: rel = h0; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)0; break;
+                                    case 4: rel = 4u; ush = (u8x)0; ssh = (u8x)1; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 5: rel = 5u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 6: rel = 6u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 7: rel = 0u; ush = (u8x)1; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)0; break;
+                                    case 8: rel = 7u; ush = (u8x)0; ssh = (u8x)1; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 9: rel = 8u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 10: rel = 9u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 11: rel = 0u; ush = (u8x)1; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)0; break;
+                                    case 12: rel = 10u; ush = (u8x)0; ssh = (u8x)1; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 13: rel = 11u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 14: rel = 12u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)7; wrp = (u8x)0; break;
+                                    case 15: rel = 0u; ush = (u8x)1; ssh = (u8x)0; nlf = (u8x)1; wrp = (u8x)1; break;
                                     case 16: rel = 0u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
                                     case 17: rel = 1u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
                                     case 18: rel = 2u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
@@ -889,20 +893,7 @@ void gemm() {
                                     case 25: rel = 9u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
                                     case 26: rel = 10u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
                                     case 27: rel = 11u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 28: rel = 12u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 29: rel = 26u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 30: rel = 27u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 31: rel = 28u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 32: rel = 29u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 33: rel = 30u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 34: rel = 31u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 35: rel = 32u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 36: rel = 33u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 37: rel = 34u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 38: rel = 35u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 39: rel = 36u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    case 40: rel = 37u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
-                                    default: rel = 38u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
+                                    default: rel = 12u; ush = (u8x)0; ssh = (u8x)0; nlf = (u8x)15; wrp = (u8x)0; break;
                                     }
                                     switch (fgb + rel) {
                                     case 0: fwn = fw_0_0_0; break;
@@ -1019,11 +1010,14 @@ void gemm() {
                                 uint32_t fw1 = fw + (zf ? junk : fw);
                                 bool bh0 = (int32_t)fw1 < 0, bl0 = (s16x)(u16x)fw1 < (s16x)0;
                                 uint32_t fw2 = fw1 + (zf ? junk : fw1);
-                                uint32_t hk = rg_0_0 + (bh1 ? P2h : h0) + (bl1 ? P2l : h0) + (bh0 ? P1h : h0) + (bl0 ? P1l : h0);
-                                rg_0_0 = rg_0_1; rg_0_1 = rg_0_2; rg_0_2 = rg_0_3; rg_0_3 = rg_0_4; rg_0_4 = rg_0_5; rg_0_5 = rg_0_6; rg_0_6 = rg_0_7; rg_0_7 = rg_0_8; rg_0_8 = rg_0_9; rg_0_9 = rg_0_10; rg_0_10 = rg_0_11; rg_0_11 = rg_0_12; rg_0_12 = rg_0_13; rg_0_13 = rg_0_14; rg_0_14 = rg_0_15; rg_0_15 = rg_0_16; rg_0_16 = rg_0_17; rg_0_17 = rg_0_18; rg_0_18 = rg_0_19; rg_0_19 = rg_0_20; rg_0_20 = rg_0_21; rg_0_21 = rg_0_22; rg_0_22 = rg_0_23; rg_0_23 = rg_0_24; rg_0_24 = rg_0_25; rg_0_25 = hk;
+                                uint32_t ah = bh1 ? (bh0 ? V3h : V2h) : (bh0 ? V1h : V0h); u8x al = bl1 ? (bl0 ? V3l : V2l) : (bl0 ? V1l : V0l);
+                                uint32_t hk = rg_0_25 + ah + (uint32_t)al;        /* register k holds the units of pair 25 - k */
+                                rg_0_25 = rg_0_24; rg_0_24 = rg_0_23; rg_0_23 = rg_0_22; rg_0_22 = rg_0_21; rg_0_21 = rg_0_20; rg_0_20 = rg_0_19; rg_0_19 = rg_0_18; rg_0_18 = rg_0_17; rg_0_17 = rg_0_16; rg_0_16 = rg_0_15; rg_0_15 = rg_0_14; rg_0_14 = rg_0_13; rg_0_13 = rg_0_12; rg_0_12 = rg_0_11; rg_0_11 = rg_0_10; rg_0_10 = rg_0_9; rg_0_9 = rg_0_8; rg_0_8 = rg_0_7; rg_0_7 = rg_0_6; rg_0_6 = rg_0_5; rg_0_5 = rg_0_4; rg_0_4 = rg_0_3; rg_0_3 = rg_0_2; rg_0_2 = rg_0_1; rg_0_1 = rg_0_0; rg_0_0 = hk;
                                 fw = ob != (u8x)0 ? fw1 : fw2;
                                 fa26 = fa26 == (u8x)25 ? z8 : fa26 + (u8x)1;
-                            }
+                                u8x fd0 = fa26 == (u8x)0 ? fch : z8;
+                                fdone = (hk < h0) ? (u8x)junk : fd0;                /* the loop goes on only when this hidden sum exists */
+                            } while (fdone != (u8x)16);
                         }
                         pcm = pcm == (u8x)3 ? z8 : pcm + (u8x)1;
                     }
@@ -1040,32 +1034,32 @@ void gemm() {
         u8x fing = (gJ < h0) ? z8 : finv;
         if (fing != (u8x)0) {                                   /* last step: hidden layer, FC2, logit codes of this image */
             uint32_t fbase = 1048576u + rg_0_26;                 /* register NA holds -(largest weight) * (sum of pooled values) */
-            uint32_t u2_0 = (rg_0_0 >> 15) & 0x1FFFEu, u2_8 = (rg_0_0 << 1) & 0x1FFFEu;
-            uint32_t u2_1 = (rg_0_1 >> 15) & 0x1FFFEu, u2_9 = (rg_0_1 << 1) & 0x1FFFEu;
-            uint32_t u2_2 = (rg_0_2 >> 15) & 0x1FFFEu, u2_10 = (rg_0_2 << 1) & 0x1FFFEu;
-            uint32_t u2_3 = (rg_0_3 >> 15) & 0x1FFFEu, u2_11 = (rg_0_3 << 1) & 0x1FFFEu;
-            uint32_t u2_4 = (rg_0_4 >> 15) & 0x1FFFEu, u2_12 = (rg_0_4 << 1) & 0x1FFFEu;
-            uint32_t u2_5 = (rg_0_5 >> 15) & 0x1FFFEu, u2_13 = (rg_0_5 << 1) & 0x1FFFEu;
-            uint32_t u2_6 = (rg_0_6 >> 15) & 0x1FFFEu, u2_14 = (rg_0_6 << 1) & 0x1FFFEu;
-            uint32_t u2_7 = (rg_0_7 >> 15) & 0x1FFFEu, u2_15 = (rg_0_7 << 1) & 0x1FFFEu;
-            uint32_t u2_16 = (rg_0_8 >> 15) & 0x1FFFEu, u2_24 = (rg_0_8 << 1) & 0x1FFFEu;
-            uint32_t u2_17 = (rg_0_9 >> 15) & 0x1FFFEu, u2_25 = (rg_0_9 << 1) & 0x1FFFEu;
-            uint32_t u2_18 = (rg_0_10 >> 15) & 0x1FFFEu, u2_26 = (rg_0_10 << 1) & 0x1FFFEu;
-            uint32_t u2_19 = (rg_0_11 >> 15) & 0x1FFFEu, u2_27 = (rg_0_11 << 1) & 0x1FFFEu;
-            uint32_t u2_20 = (rg_0_12 >> 15) & 0x1FFFEu, u2_28 = (rg_0_12 << 1) & 0x1FFFEu;
-            uint32_t u2_21 = (rg_0_13 >> 15) & 0x1FFFEu, u2_29 = (rg_0_13 << 1) & 0x1FFFEu;
-            uint32_t u2_22 = (rg_0_14 >> 15) & 0x1FFFEu, u2_30 = (rg_0_14 << 1) & 0x1FFFEu;
-            uint32_t u2_23 = (rg_0_15 >> 15) & 0x1FFFEu, u2_31 = (rg_0_15 << 1) & 0x1FFFEu;
-            uint32_t u2_32 = (rg_0_16 >> 15) & 0x1FFFEu, u2_40 = (rg_0_16 << 1) & 0x1FFFEu;
-            uint32_t u2_33 = (rg_0_17 >> 15) & 0x1FFFEu, u2_41 = (rg_0_17 << 1) & 0x1FFFEu;
-            uint32_t u2_34 = (rg_0_18 >> 15) & 0x1FFFEu, u2_42 = (rg_0_18 << 1) & 0x1FFFEu;
-            uint32_t u2_35 = (rg_0_19 >> 15) & 0x1FFFEu, u2_43 = (rg_0_19 << 1) & 0x1FFFEu;
-            uint32_t u2_36 = (rg_0_20 >> 15) & 0x1FFFEu, u2_44 = (rg_0_20 << 1) & 0x1FFFEu;
-            uint32_t u2_37 = (rg_0_21 >> 15) & 0x1FFFEu, u2_45 = (rg_0_21 << 1) & 0x1FFFEu;
-            uint32_t u2_38 = (rg_0_22 >> 15) & 0x1FFFEu, u2_46 = (rg_0_22 << 1) & 0x1FFFEu;
-            uint32_t u2_39 = (rg_0_23 >> 15) & 0x1FFFEu, u2_47 = (rg_0_23 << 1) & 0x1FFFEu;
-            uint32_t u2_48 = (rg_0_24 >> 15) & 0x1FFFEu, u2_50 = (rg_0_24 << 1) & 0x1FFFEu;
-            uint32_t u2_49 = (rg_0_25 >> 15) & 0x1FFFEu, u2_51 = (rg_0_25 << 1) & 0x1FFFEu;
+            uint32_t u2_0 = (rg_0_25 >> 15) & 0x1FFFEu, u2_8 = (rg_0_25 << 1) & 0x1FFFEu;
+            uint32_t u2_1 = (rg_0_24 >> 15) & 0x1FFFEu, u2_9 = (rg_0_24 << 1) & 0x1FFFEu;
+            uint32_t u2_2 = (rg_0_23 >> 15) & 0x1FFFEu, u2_10 = (rg_0_23 << 1) & 0x1FFFEu;
+            uint32_t u2_3 = (rg_0_22 >> 15) & 0x1FFFEu, u2_11 = (rg_0_22 << 1) & 0x1FFFEu;
+            uint32_t u2_4 = (rg_0_21 >> 15) & 0x1FFFEu, u2_12 = (rg_0_21 << 1) & 0x1FFFEu;
+            uint32_t u2_5 = (rg_0_20 >> 15) & 0x1FFFEu, u2_13 = (rg_0_20 << 1) & 0x1FFFEu;
+            uint32_t u2_6 = (rg_0_19 >> 15) & 0x1FFFEu, u2_14 = (rg_0_19 << 1) & 0x1FFFEu;
+            uint32_t u2_7 = (rg_0_18 >> 15) & 0x1FFFEu, u2_15 = (rg_0_18 << 1) & 0x1FFFEu;
+            uint32_t u2_16 = (rg_0_17 >> 15) & 0x1FFFEu, u2_24 = (rg_0_17 << 1) & 0x1FFFEu;
+            uint32_t u2_17 = (rg_0_16 >> 15) & 0x1FFFEu, u2_25 = (rg_0_16 << 1) & 0x1FFFEu;
+            uint32_t u2_18 = (rg_0_15 >> 15) & 0x1FFFEu, u2_26 = (rg_0_15 << 1) & 0x1FFFEu;
+            uint32_t u2_19 = (rg_0_14 >> 15) & 0x1FFFEu, u2_27 = (rg_0_14 << 1) & 0x1FFFEu;
+            uint32_t u2_20 = (rg_0_13 >> 15) & 0x1FFFEu, u2_28 = (rg_0_13 << 1) & 0x1FFFEu;
+            uint32_t u2_21 = (rg_0_12 >> 15) & 0x1FFFEu, u2_29 = (rg_0_12 << 1) & 0x1FFFEu;
+            uint32_t u2_22 = (rg_0_11 >> 15) & 0x1FFFEu, u2_30 = (rg_0_11 << 1) & 0x1FFFEu;
+            uint32_t u2_23 = (rg_0_10 >> 15) & 0x1FFFEu, u2_31 = (rg_0_10 << 1) & 0x1FFFEu;
+            uint32_t u2_32 = (rg_0_9 >> 15) & 0x1FFFEu, u2_40 = (rg_0_9 << 1) & 0x1FFFEu;
+            uint32_t u2_33 = (rg_0_8 >> 15) & 0x1FFFEu, u2_41 = (rg_0_8 << 1) & 0x1FFFEu;
+            uint32_t u2_34 = (rg_0_7 >> 15) & 0x1FFFEu, u2_42 = (rg_0_7 << 1) & 0x1FFFEu;
+            uint32_t u2_35 = (rg_0_6 >> 15) & 0x1FFFEu, u2_43 = (rg_0_6 << 1) & 0x1FFFEu;
+            uint32_t u2_36 = (rg_0_5 >> 15) & 0x1FFFEu, u2_44 = (rg_0_5 << 1) & 0x1FFFEu;
+            uint32_t u2_37 = (rg_0_4 >> 15) & 0x1FFFEu, u2_45 = (rg_0_4 << 1) & 0x1FFFEu;
+            uint32_t u2_38 = (rg_0_3 >> 15) & 0x1FFFEu, u2_46 = (rg_0_3 << 1) & 0x1FFFEu;
+            uint32_t u2_39 = (rg_0_2 >> 15) & 0x1FFFEu, u2_47 = (rg_0_2 << 1) & 0x1FFFEu;
+            uint32_t u2_48 = (rg_0_1 >> 15) & 0x1FFFEu, u2_50 = (rg_0_1 << 1) & 0x1FFFEu;
+            uint32_t u2_49 = (rg_0_0 >> 15) & 0x1FFFEu, u2_51 = (rg_0_0 << 1) & 0x1FFFEu;
             uint32_t lg_0 = h205, lg_1 = h206, lg_2 = h207, lg_3 = h208, lg_4 = h209, lg_5 = h210, lg_6 = h211, lg_7 = h212, lg_8 = h213, lg_9 = h214;
             uint32_t gH = u2_49;
             gH = (gH < h0) ? junk : u2_51;
@@ -1079,58 +1073,58 @@ void gemm() {
                     if (wc == (u8x)0) {                                  /* next unit (from the last to the first): its hidden value */
                         uint32_t uu, qq, ng_1, ng_2, ng_3, ng_4, ng_5, th0;
                         switch (ui) {
-                        case 0: uu = u2_51; qq = qb3_51; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 51: divisor 40 */
-                        case 1: uu = u2_50; qq = qb3_50; ng_1 = 4294967180u; ng_2 = 4294967064u; ng_3 = 4294966832u; ng_4 = 4294966368u; ng_5 = 4294965440u; th0 = 1048634u; break;       /* unit 50: divisor 58 */
-                        case 2: uu = u2_49; qq = qb3_49; ng_1 = 4294967170u; ng_2 = 4294967044u; ng_3 = 4294966792u; ng_4 = 4294966288u; ng_5 = 4294965280u; th0 = 1048639u; break;       /* unit 49: divisor 63 */
-                        case 3: uu = u2_48; qq = qb3_48; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 48: divisor 48 */
-                        case 4: uu = u2_47; qq = qb3_47; ng_1 = 4294967152u; ng_2 = 4294967008u; ng_3 = 4294966720u; ng_4 = 4294966144u; ng_5 = 4294964992u; th0 = 1048648u; break;       /* unit 47: divisor 72 */
+                        case 0: uu = u2_51; qq = qb3_51; ng_1 = 4294967228u; ng_2 = 4294967160u; ng_3 = 4294967024u; ng_4 = 4294966752u; ng_5 = 4294966208u; th0 = 1048610u; break;       /* unit 51: divisor 34 */
+                        case 1: uu = u2_50; qq = qb3_50; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 50: divisor 56 */
+                        case 2: uu = u2_49; qq = qb3_49; ng_1 = 4294967186u; ng_2 = 4294967076u; ng_3 = 4294966856u; ng_4 = 4294966416u; ng_5 = 4294965536u; th0 = 1048631u; break;       /* unit 49: divisor 55 */
+                        case 3: uu = u2_48; qq = qb3_48; ng_1 = 4294967210u; ng_2 = 4294967124u; ng_3 = 4294966952u; ng_4 = 4294966608u; ng_5 = 4294965920u; th0 = 1048619u; break;       /* unit 48: divisor 43 */
+                        case 4: uu = u2_47; qq = qb3_47; ng_1 = 4294967176u; ng_2 = 4294967056u; ng_3 = 4294966816u; ng_4 = 4294966336u; ng_5 = 4294965376u; th0 = 1048636u; break;       /* unit 47: divisor 60 */
                         case 5: uu = u2_46; qq = qb3_46; ng_1 = 4294967218u; ng_2 = 4294967140u; ng_3 = 4294966984u; ng_4 = 4294966672u; ng_5 = 4294966048u; th0 = 1048615u; break;       /* unit 46: divisor 39 */
-                        case 6: uu = u2_45; qq = qb3_45; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 45: divisor 44 */
-                        case 7: uu = u2_44; qq = qb3_44; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 44: divisor 54 */
-                        case 8: uu = u2_43; qq = qb3_43; ng_1 = 4294967206u; ng_2 = 4294967116u; ng_3 = 4294966936u; ng_4 = 4294966576u; ng_5 = 4294965856u; th0 = 1048621u; break;       /* unit 43: divisor 45 */
-                        case 9: uu = u2_42; qq = qb3_42; ng_1 = 4294967162u; ng_2 = 4294967028u; ng_3 = 4294966760u; ng_4 = 4294966224u; ng_5 = 4294965152u; th0 = 1048643u; break;       /* unit 42: divisor 67 */
-                        case 10: uu = u2_41; qq = qb3_41; ng_1 = 4294967204u; ng_2 = 4294967112u; ng_3 = 4294966928u; ng_4 = 4294966560u; ng_5 = 4294965824u; th0 = 1048622u; break;       /* unit 41: divisor 46 */
-                        case 11: uu = u2_40; qq = qb3_40; ng_1 = 4294967222u; ng_2 = 4294967148u; ng_3 = 4294967000u; ng_4 = 4294966704u; ng_5 = 4294966112u; th0 = 1048613u; break;       /* unit 40: divisor 37 */
-                        case 12: uu = u2_39; qq = qb3_39; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 39: divisor 52 */
-                        case 13: uu = u2_38; qq = qb3_38; ng_1 = 4294967174u; ng_2 = 4294967052u; ng_3 = 4294966808u; ng_4 = 4294966320u; ng_5 = 4294965344u; th0 = 1048637u; break;       /* unit 38: divisor 61 */
-                        case 14: uu = u2_37; qq = qb3_37; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 37: divisor 50 */
-                        case 15: uu = u2_36; qq = qb3_36; ng_1 = 4294967144u; ng_2 = 4294966992u; ng_3 = 4294966688u; ng_4 = 4294966080u; ng_5 = 4294964864u; th0 = 1048652u; break;       /* unit 36: divisor 76 */
-                        case 16: uu = u2_35; qq = qb3_35; ng_1 = 4294967204u; ng_2 = 4294967112u; ng_3 = 4294966928u; ng_4 = 4294966560u; ng_5 = 4294965824u; th0 = 1048622u; break;       /* unit 35: divisor 46 */
-                        case 17: uu = u2_34; qq = qb3_34; ng_1 = 4294967242u; ng_2 = 4294967188u; ng_3 = 4294967080u; ng_4 = 4294966864u; ng_5 = 4294966432u; th0 = 1048603u; break;       /* unit 34: divisor 27 */
-                        case 18: uu = u2_33; qq = qb3_33; ng_1 = 4294967124u; ng_2 = 4294966952u; ng_3 = 4294966608u; ng_4 = 4294965920u; ng_5 = 4294964544u; th0 = 1048662u; break;       /* unit 33: divisor 86 */
-                        case 19: uu = u2_32; qq = qb3_32; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 32: divisor 56 */
-                        case 20: uu = u2_31; qq = qb3_31; ng_1 = 4294967214u; ng_2 = 4294967132u; ng_3 = 4294966968u; ng_4 = 4294966640u; ng_5 = 4294965984u; th0 = 1048617u; break;       /* unit 31: divisor 41 */
-                        case 21: uu = u2_30; qq = qb3_30; ng_1 = 4294967128u; ng_2 = 4294966960u; ng_3 = 4294966624u; ng_4 = 4294965952u; ng_5 = 4294964608u; th0 = 1048660u; break;       /* unit 30: divisor 84 */
-                        case 22: uu = u2_29; qq = qb3_29; ng_1 = 4294967190u; ng_2 = 4294967084u; ng_3 = 4294966872u; ng_4 = 4294966448u; ng_5 = 4294965600u; th0 = 1048629u; break;       /* unit 29: divisor 53 */
-                        case 23: uu = u2_28; qq = qb3_28; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 28: divisor 47 */
-                        case 24: uu = u2_27; qq = qb3_27; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 27: divisor 51 */
-                        case 25: uu = u2_26; qq = qb3_26; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 26: divisor 47 */
-                        case 26: uu = u2_25; qq = qb3_25; ng_1 = 4294967232u; ng_2 = 4294967168u; ng_3 = 4294967040u; ng_4 = 4294966784u; ng_5 = 4294966272u; th0 = 1048608u; break;       /* unit 25: divisor 32 */
-                        case 27: uu = u2_24; qq = qb3_24; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 24: divisor 48 */
-                        case 28: uu = u2_23; qq = qb3_23; ng_1 = 4294967176u; ng_2 = 4294967056u; ng_3 = 4294966816u; ng_4 = 4294966336u; ng_5 = 4294965376u; th0 = 1048636u; break;       /* unit 23: divisor 60 */
-                        case 29: uu = u2_22; qq = qb3_22; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 22: divisor 44 */
-                        case 30: uu = u2_21; qq = qb3_21; ng_1 = 4294967154u; ng_2 = 4294967012u; ng_3 = 4294966728u; ng_4 = 4294966160u; ng_5 = 4294965024u; th0 = 1048647u; break;       /* unit 21: divisor 71 */
-                        case 31: uu = u2_20; qq = qb3_20; ng_1 = 4294967210u; ng_2 = 4294967124u; ng_3 = 4294966952u; ng_4 = 4294966608u; ng_5 = 4294965920u; th0 = 1048619u; break;       /* unit 20: divisor 43 */
-                        case 32: uu = u2_19; qq = qb3_19; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 19: divisor 54 */
-                        case 33: uu = u2_18; qq = qb3_18; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 18: divisor 54 */
-                        case 34: uu = u2_17; qq = qb3_17; ng_1 = 4294967212u; ng_2 = 4294967128u; ng_3 = 4294966960u; ng_4 = 4294966624u; ng_5 = 4294965952u; th0 = 1048618u; break;       /* unit 17: divisor 42 */
-                        case 35: uu = u2_16; qq = qb3_16; ng_1 = 4294967198u; ng_2 = 4294967100u; ng_3 = 4294966904u; ng_4 = 4294966512u; ng_5 = 4294965728u; th0 = 1048625u; break;       /* unit 16: divisor 49 */
-                        case 36: uu = u2_15; qq = qb3_15; ng_1 = 4294967152u; ng_2 = 4294967008u; ng_3 = 4294966720u; ng_4 = 4294966144u; ng_5 = 4294964992u; th0 = 1048648u; break;       /* unit 15: divisor 72 */
-                        case 37: uu = u2_14; qq = qb3_14; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 14: divisor 51 */
-                        case 38: uu = u2_13; qq = qb3_13; ng_1 = 4294967210u; ng_2 = 4294967124u; ng_3 = 4294966952u; ng_4 = 4294966608u; ng_5 = 4294965920u; th0 = 1048619u; break;       /* unit 13: divisor 43 */
-                        case 39: uu = u2_12; qq = qb3_12; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 12: divisor 54 */
-                        case 40: uu = u2_11; qq = qb3_11; ng_1 = 4294967186u; ng_2 = 4294967076u; ng_3 = 4294966856u; ng_4 = 4294966416u; ng_5 = 4294965536u; th0 = 1048631u; break;       /* unit 11: divisor 55 */
-                        case 41: uu = u2_10; qq = qb3_10; ng_1 = 4294967168u; ng_2 = 4294967040u; ng_3 = 4294966784u; ng_4 = 4294966272u; ng_5 = 4294965248u; th0 = 1048640u; break;       /* unit 10: divisor 64 */
-                        case 42: uu = u2_9; qq = qb3_9; ng_1 = 4294967174u; ng_2 = 4294967052u; ng_3 = 4294966808u; ng_4 = 4294966320u; ng_5 = 4294965344u; th0 = 1048637u; break;       /* unit 9: divisor 61 */
-                        case 43: uu = u2_8; qq = qb3_8; ng_1 = 4294967196u; ng_2 = 4294967096u; ng_3 = 4294966896u; ng_4 = 4294966496u; ng_5 = 4294965696u; th0 = 1048626u; break;       /* unit 8: divisor 50 */
-                        case 44: uu = u2_7; qq = qb3_7; ng_1 = 4294967220u; ng_2 = 4294967144u; ng_3 = 4294966992u; ng_4 = 4294966688u; ng_5 = 4294966080u; th0 = 1048614u; break;       /* unit 7: divisor 38 */
-                        case 45: uu = u2_6; qq = qb3_6; ng_1 = 4294967178u; ng_2 = 4294967060u; ng_3 = 4294966824u; ng_4 = 4294966352u; ng_5 = 4294965408u; th0 = 1048635u; break;       /* unit 6: divisor 59 */
-                        case 46: uu = u2_5; qq = qb3_5; ng_1 = 4294967176u; ng_2 = 4294967056u; ng_3 = 4294966816u; ng_4 = 4294966336u; ng_5 = 4294965376u; th0 = 1048636u; break;       /* unit 5: divisor 60 */
-                        case 47: uu = u2_4; qq = qb3_4; ng_1 = 4294967186u; ng_2 = 4294967076u; ng_3 = 4294966856u; ng_4 = 4294966416u; ng_5 = 4294965536u; th0 = 1048631u; break;       /* unit 4: divisor 55 */
-                        case 48: uu = u2_3; qq = qb3_3; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 3: divisor 47 */
-                        case 49: uu = u2_2; qq = qb3_2; ng_1 = 4294967172u; ng_2 = 4294967048u; ng_3 = 4294966800u; ng_4 = 4294966304u; ng_5 = 4294965312u; th0 = 1048638u; break;       /* unit 2: divisor 62 */
-                        case 50: uu = u2_1; qq = qb3_1; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 1: divisor 40 */
-                        default: uu = u2_0; qq = qb3_0; ng_1 = 4294967192u; ng_2 = 4294967088u; ng_3 = 4294966880u; ng_4 = 4294966464u; ng_5 = 4294965632u; th0 = 1048628u; break;       /* unit 0: divisor 52 */
+                        case 6: uu = u2_45; qq = qb3_45; ng_1 = 4294967218u; ng_2 = 4294967140u; ng_3 = 4294966984u; ng_4 = 4294966672u; ng_5 = 4294966048u; th0 = 1048615u; break;       /* unit 45: divisor 39 */
+                        case 7: uu = u2_44; qq = qb3_44; ng_1 = 4294967210u; ng_2 = 4294967124u; ng_3 = 4294966952u; ng_4 = 4294966608u; ng_5 = 4294965920u; th0 = 1048619u; break;       /* unit 44: divisor 43 */
+                        case 8: uu = u2_43; qq = qb3_43; ng_1 = 4294967226u; ng_2 = 4294967156u; ng_3 = 4294967016u; ng_4 = 4294966736u; ng_5 = 4294966176u; th0 = 1048611u; break;       /* unit 43: divisor 35 */
+                        case 9: uu = u2_42; qq = qb3_42; ng_1 = 4294967188u; ng_2 = 4294967080u; ng_3 = 4294966864u; ng_4 = 4294966432u; ng_5 = 4294965568u; th0 = 1048630u; break;       /* unit 42: divisor 54 */
+                        case 10: uu = u2_41; qq = qb3_41; ng_1 = 4294967220u; ng_2 = 4294967144u; ng_3 = 4294966992u; ng_4 = 4294966688u; ng_5 = 4294966080u; th0 = 1048614u; break;       /* unit 41: divisor 38 */
+                        case 11: uu = u2_40; qq = qb3_40; ng_1 = 4294967236u; ng_2 = 4294967176u; ng_3 = 4294967056u; ng_4 = 4294966816u; ng_5 = 4294966336u; th0 = 1048606u; break;       /* unit 40: divisor 30 */
+                        case 12: uu = u2_39; qq = qb3_39; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 39: divisor 40 */
+                        case 13: uu = u2_38; qq = qb3_38; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 38: divisor 48 */
+                        case 14: uu = u2_37; qq = qb3_37; ng_1 = 4294967204u; ng_2 = 4294967112u; ng_3 = 4294966928u; ng_4 = 4294966560u; ng_5 = 4294965824u; th0 = 1048622u; break;       /* unit 37: divisor 46 */
+                        case 15: uu = u2_36; qq = qb3_36; ng_1 = 4294967166u; ng_2 = 4294967036u; ng_3 = 4294966776u; ng_4 = 4294966256u; ng_5 = 4294965216u; th0 = 1048641u; break;       /* unit 36: divisor 65 */
+                        case 16: uu = u2_35; qq = qb3_35; ng_1 = 4294967226u; ng_2 = 4294967156u; ng_3 = 4294967016u; ng_4 = 4294966736u; ng_5 = 4294966176u; th0 = 1048611u; break;       /* unit 35: divisor 35 */
+                        case 17: uu = u2_34; qq = qb3_34; ng_1 = 4294967246u; ng_2 = 4294967196u; ng_3 = 4294967096u; ng_4 = 4294966896u; ng_5 = 4294966496u; th0 = 1048601u; break;       /* unit 34: divisor 25 */
+                        case 18: uu = u2_33; qq = qb3_33; ng_1 = 4294967160u; ng_2 = 4294967024u; ng_3 = 4294966752u; ng_4 = 4294966208u; ng_5 = 4294965120u; th0 = 1048644u; break;       /* unit 33: divisor 68 */
+                        case 19: uu = u2_32; qq = qb3_32; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 32: divisor 51 */
+                        case 20: uu = u2_31; qq = qb3_31; ng_1 = 4294967234u; ng_2 = 4294967172u; ng_3 = 4294967048u; ng_4 = 4294966800u; ng_5 = 4294966304u; th0 = 1048607u; break;       /* unit 31: divisor 31 */
+                        case 21: uu = u2_30; qq = qb3_30; ng_1 = 4294967152u; ng_2 = 4294967008u; ng_3 = 4294966720u; ng_4 = 4294966144u; ng_5 = 4294964992u; th0 = 1048648u; break;       /* unit 30: divisor 72 */
+                        case 22: uu = u2_29; qq = qb3_29; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 29: divisor 44 */
+                        case 23: uu = u2_28; qq = qb3_28; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 28: divisor 40 */
+                        case 24: uu = u2_27; qq = qb3_27; ng_1 = 4294967220u; ng_2 = 4294967144u; ng_3 = 4294966992u; ng_4 = 4294966688u; ng_5 = 4294966080u; th0 = 1048614u; break;       /* unit 27: divisor 38 */
+                        case 25: uu = u2_26; qq = qb3_26; ng_1 = 4294967226u; ng_2 = 4294967156u; ng_3 = 4294967016u; ng_4 = 4294966736u; ng_5 = 4294966176u; th0 = 1048611u; break;       /* unit 26: divisor 35 */
+                        case 26: uu = u2_25; qq = qb3_25; ng_1 = 4294967246u; ng_2 = 4294967196u; ng_3 = 4294967096u; ng_4 = 4294966896u; ng_5 = 4294966496u; th0 = 1048601u; break;       /* unit 25: divisor 25 */
+                        case 27: uu = u2_24; qq = qb3_24; ng_1 = 4294967212u; ng_2 = 4294967128u; ng_3 = 4294966960u; ng_4 = 4294966624u; ng_5 = 4294965952u; th0 = 1048618u; break;       /* unit 24: divisor 42 */
+                        case 28: uu = u2_23; qq = qb3_23; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 23: divisor 48 */
+                        case 29: uu = u2_22; qq = qb3_22; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 22: divisor 40 */
+                        case 30: uu = u2_21; qq = qb3_21; ng_1 = 4294967172u; ng_2 = 4294967048u; ng_3 = 4294966800u; ng_4 = 4294966304u; ng_5 = 4294965312u; th0 = 1048638u; break;       /* unit 21: divisor 62 */
+                        case 31: uu = u2_20; qq = qb3_20; ng_1 = 4294967230u; ng_2 = 4294967164u; ng_3 = 4294967032u; ng_4 = 4294966768u; ng_5 = 4294966240u; th0 = 1048609u; break;       /* unit 20: divisor 33 */
+                        case 32: uu = u2_19; qq = qb3_19; ng_1 = 4294967214u; ng_2 = 4294967132u; ng_3 = 4294966968u; ng_4 = 4294966640u; ng_5 = 4294965984u; th0 = 1048617u; break;       /* unit 19: divisor 41 */
+                        case 33: uu = u2_18; qq = qb3_18; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 18: divisor 48 */
+                        case 34: uu = u2_17; qq = qb3_17; ng_1 = 4294967228u; ng_2 = 4294967160u; ng_3 = 4294967024u; ng_4 = 4294966752u; ng_5 = 4294966208u; th0 = 1048610u; break;       /* unit 17: divisor 34 */
+                        case 35: uu = u2_16; qq = qb3_16; ng_1 = 4294967214u; ng_2 = 4294967132u; ng_3 = 4294966968u; ng_4 = 4294966640u; ng_5 = 4294965984u; th0 = 1048617u; break;       /* unit 16: divisor 41 */
+                        case 36: uu = u2_15; qq = qb3_15; ng_1 = 4294967180u; ng_2 = 4294967064u; ng_3 = 4294966832u; ng_4 = 4294966368u; ng_5 = 4294965440u; th0 = 1048634u; break;       /* unit 15: divisor 58 */
+                        case 37: uu = u2_14; qq = qb3_14; ng_1 = 4294967216u; ng_2 = 4294967136u; ng_3 = 4294966976u; ng_4 = 4294966656u; ng_5 = 4294966016u; th0 = 1048616u; break;       /* unit 14: divisor 40 */
+                        case 38: uu = u2_13; qq = qb3_13; ng_1 = 4294967218u; ng_2 = 4294967140u; ng_3 = 4294966984u; ng_4 = 4294966672u; ng_5 = 4294966048u; th0 = 1048615u; break;       /* unit 13: divisor 39 */
+                        case 39: uu = u2_12; qq = qb3_12; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 12: divisor 44 */
+                        case 40: uu = u2_11; qq = qb3_11; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 11: divisor 48 */
+                        case 41: uu = u2_10; qq = qb3_10; ng_1 = 4294967184u; ng_2 = 4294967072u; ng_3 = 4294966848u; ng_4 = 4294966400u; ng_5 = 4294965504u; th0 = 1048632u; break;       /* unit 10: divisor 56 */
+                        case 42: uu = u2_9; qq = qb3_9; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 9: divisor 51 */
+                        case 43: uu = u2_8; qq = qb3_8; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 8: divisor 44 */
+                        case 44: uu = u2_7; qq = qb3_7; ng_1 = 4294967228u; ng_2 = 4294967160u; ng_3 = 4294967024u; ng_4 = 4294966752u; ng_5 = 4294966208u; th0 = 1048610u; break;       /* unit 7: divisor 34 */
+                        case 45: uu = u2_6; qq = qb3_6; ng_1 = 4294967200u; ng_2 = 4294967104u; ng_3 = 4294966912u; ng_4 = 4294966528u; ng_5 = 4294965760u; th0 = 1048624u; break;       /* unit 6: divisor 48 */
+                        case 46: uu = u2_5; qq = qb3_5; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 5: divisor 51 */
+                        case 47: uu = u2_4; qq = qb3_4; ng_1 = 4294967202u; ng_2 = 4294967108u; ng_3 = 4294966920u; ng_4 = 4294966544u; ng_5 = 4294965792u; th0 = 1048623u; break;       /* unit 4: divisor 47 */
+                        case 48: uu = u2_3; qq = qb3_3; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 3: divisor 44 */
+                        case 49: uu = u2_2; qq = qb3_2; ng_1 = 4294967194u; ng_2 = 4294967092u; ng_3 = 4294966888u; ng_4 = 4294966480u; ng_5 = 4294965664u; th0 = 1048627u; break;       /* unit 2: divisor 51 */
+                        case 50: uu = u2_1; qq = qb3_1; ng_1 = 4294967220u; ng_2 = 4294967144u; ng_3 = 4294966992u; ng_4 = 4294966688u; ng_5 = 4294966080u; th0 = 1048614u; break;       /* unit 1: divisor 38 */
+                        default: uu = u2_0; qq = qb3_0; ng_1 = 4294967208u; ng_2 = 4294967120u; ng_3 = 4294966944u; ng_4 = 4294966592u; ng_5 = 4294965888u; th0 = 1048620u; break;       /* unit 0: divisor 44 */
                         }
                         uint32_t F = uu + qq + fbase;
                         uint32_t gy5 = F + ng_5; bool g5 = gy5 >= 1048576u; uint32_t gx5 = g5 ? gy5 : F;

@@ -10,13 +10,13 @@
 #include "acc_api.h"
 
 /* ---- accelerator buffers: uint32 words in the DMA region ----
-     A = [ header words 0..92 | PA: 704 pixel words (bands 0, 2, 4, 6) | FA: 2353 FC1 words ]
-     B = [ header words 93..361 | PB: 528 pixel words (bands 1, 3, 5) | FB: 2353 FC1 words ]
+     A = [ header words 0..92 | PA: 704 pixel words (bands 0, 2, 4, 6) | FA: 1771 FC1 words | 6 x 0 ]
+     B = [ header words 93..361 | PB: 528 pixel words (bands 1, 3, 5) | FB: 1771 FC1 words | 6 x 0 ]
      C = 32 result words (2 per image) */
-#define NW 3150
+#define NW 2574
 #define BUF_A ((uint32_t *)DMA_REGION_BASE)
-#define BUF_B (BUF_A + 3152)                /* 64-byte aligned: the DMA reads whole 64-byte requests */
-#define BUF_C (BUF_A + 2 * 3152)
+#define BUF_B (BUF_A + 2576)                /* 64-byte aligned: the DMA reads whole 64-byte requests */
+#define BUF_C (BUF_A + 2 * 2576)
 #define NHA 93                         /* header words in A; the rest of the header is at the start of B */
 #define PXA (BUF_A + 93)
 #define PXB (BUF_B + 269)
@@ -36,8 +36,8 @@ typedef uint64_t __attribute__((may_alias)) u64a;
 #define PX_K 493                        /* pixel code = max(0, (bits >> 21) - PX_K): 15 thresholds 0.09375 .. 1.0 */
 #define F1_T 0x3D280000u                 /* FC1, 2-bit cells: |w| >= T is a big weight (bit patterns of the floats). The threshold
                                            of pooled channel c (row c of a cell) is F1_T + (d[c] << 19): */
-#define F1_DA 0x011371A1u                /* d[0..7], 4 bits each (channel 0 in the low bits) */
-#define F1_DB 0xD7B06D3Bu                /* d[8..15] */
+#define F1_DA 0x01036182u                /* d[0..7], 4 bits each (channel 0 in the low bits) */
+#define F1_DB 0xDAB16D3Bu                /* d[8..15] */
 static const float R1[8] = {            /* conv1: weight scale per output channel */
     32.0871353f, 39.3050537f, 24.1267052f, 30.2408791f,
     23.4502163f, 15.0798397f, 30.2300301f, 36.9266891f};
@@ -60,24 +60,24 @@ static const float RO[16] = {           /* conv2: scale per output channel (weig
 #define W2HI 7
 static const int16_t OFF2[16] = {5, 7, 6, 7, 8, 6, 9, 7, 7, 5, 10, 6, 6, 6, 6, 7};     /* conv2: rounding offset of the shift + bias trim */
 static const float RB3P[52] = {       /* FC1: bias scale per unit, in the order of HB3 */
-    319.521545f, 318.357239f, 366.041565f, 402.627258f,
-    371.073822f, 349.966675f, 325.310242f, 320.040253f,
-    372.397522f, 378.991058f, 435.105377f, 368.130341f,
-    343.013458f, 358.964996f, 377.324707f, 320.587616f,
-    335.708008f, 352.273193f, 391.903839f, 335.103485f,
-    394.14447f, 356.551056f, 360.983459f, 370.95874f,
-    405.37207f, 308.558594f, 366.841522f, 339.124207f,
-    373.545776f, 342.512054f, 371.341309f, 376.352234f,
-    389.482056f, 365.471741f, 378.359253f, 325.017395f,
-    382.507812f, 392.398102f, 342.779541f, 373.251495f,
-    371.30661f, 373.720703f, 326.906738f, 283.547668f,
-    326.884979f, 332.290161f, 392.210388f, 337.61264f,
-    302.60199f, 349.445862f, 329.302124f, 362.669769f};
+    281.413971f, 285.517944f, 351.998444f, 340.944977f,
+    316.482697f, 311.609894f, 307.643219f, 284.120636f,
+    325.697815f, 319.087006f, 378.750366f, 343.331116f,
+    283.210754f, 288.488007f, 349.252625f, 263.372284f,
+    286.554443f, 318.521362f, 332.225677f, 271.263763f,
+    363.322662f, 269.762604f, 277.186249f, 283.475983f,
+    319.31308f, 270.984009f, 326.691254f, 285.412506f,
+    346.299957f, 302.49234f, 301.102692f, 293.279846f,
+    361.658264f, 306.132172f, 309.745056f, 271.78653f,
+    362.235199f, 327.260254f, 269.032654f, 299.246796f,
+    325.490753f, 301.588837f, 306.40451f, 255.155273f,
+    267.062714f, 337.981689f, 307.373535f, 288.747192f,
+    279.91983f, 342.475006f, 297.462311f, 321.102905f};
 static const int16_t OB3P[52] = {      /* FC1: rounding offset of the unit's divisor, in the order of HB3 */
-    26, 25, 20, 30, 31, 32, 23, 27, 27, 27, 30, 21, 29,
-    25, 19, 36, 24, 24, 21, 16, 27, 23, 27, 25, 21, 23,
-    35, 26, 22, 42, 30, 20, 28, 18, 43, 23, 13, 33, 23,
-    22, 38, 27, 25, 22, 30, 19, 26, 36, 24, 29, 31, 20};
+    22, 22, 19, 25, 25, 28, 22, 24, 23, 22, 25, 19, 24,
+    20, 17, 29, 20, 21, 17, 12, 24, 17, 20, 19, 16, 20,
+    31, 22, 20, 36, 24, 15, 25, 15, 34, 19, 12, 27, 17,
+    17, 32, 21, 23, 19, 24, 19, 20, 30, 21, 28, 27, 17};
 static const uint8_t LIVE[52] = {       /* hidden units that are computed (the others are dropped) */
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30,
     31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 53, 54, 56, 57, 59, 61, 62};
@@ -85,529 +85,753 @@ static const uint8_t HB3[52] = {        /* the same units in the order of the FC
     0, 8, 1, 9, 2, 10, 3, 11, 4, 12, 5, 15, 6, 17, 7, 18, 19, 29, 20, 30, 21, 31, 22, 32, 23, 33,
     24, 34, 25, 35, 28, 36, 37, 46, 39, 47, 40, 49, 41, 50, 42, 51, 43, 53, 44, 54, 45, 56, 57, 61, 59, 62};
 static const float R4U[52] = {        /* FC2: weight scale per unit, in the order of LIVE */
-    190.254791f, 127.75032f, 195.327682f, 168.901138f,
-    172.658646f, 161.208984f, 201.082031f, 117.733688f,
-    183.606354f, 177.116531f, 213.789169f, 200.904892f,
-    166.57016f, 136.552383f, 166.092682f, 262.553711f,
-    170.634491f, 125.285896f, 160.166153f, 174.879486f,
-    124.007248f, 226.262344f, 137.702316f, 188.89064f,
-    159.292038f, 111.635788f, 154.102097f, 160.72261f,
-    178.07077f, 182.704605f, 286.705383f, 127.356697f,
-    168.086563f, 265.721375f, 82.5193634f, 156.882812f,
-    239.283829f, 178.80455f, 218.156067f, 154.994644f,
-    118.353294f, 165.456436f, 199.6091f, 140.942963f,
-    168.919205f, 181.409088f, 137.208038f, 249.313751f,
-    185.439346f, 223.654907f, 194.035202f, 128.938034f};
-#define OUT 0.000855396735f          /* one step of the integer logit */
-#define RC2 1169.04822f               /* 1 / OUT */
+    186.337494f, 128.657776f, 192.049606f, 170.450592f,
+    171.979309f, 160.476089f, 201.98761f, 116.01989f,
+    183.659103f, 178.27034f, 214.175598f, 201.340744f,
+    164.337524f, 135.376923f, 165.243896f, 262.452759f,
+    170.517868f, 121.966042f, 157.449753f, 176.28096f,
+    123.165878f, 226.176437f, 137.657776f, 189.985214f,
+    157.14621f, 109.835167f, 154.624924f, 159.757233f,
+    175.917694f, 183.726959f, 283.66864f, 125.971603f,
+    168.060242f, 261.636139f, 82.2512665f, 155.044464f,
+    237.995056f, 178.918762f, 214.200851f, 155.091049f,
+    116.789948f, 166.628342f, 196.649887f, 139.390045f,
+    169.920746f, 182.160095f, 137.519608f, 247.643356f,
+    183.074539f, 220.35553f, 194.873306f, 126.190857f};
+#define OUT 0.000839086599f          /* one step of the integer logit */
+#define RC2 1191.77209f               /* 1 / OUT */
 
 /* ---- FC1 ---- */
-#define F1_SKIP2 ((F1B - F1A) - 26)         /* from the end of the FA words of a 2-bit cell to its FB words */
-#define F1_SKIP1 ((F1B - F1A) - 13)         /* the same for a 1-bit cell */
-
-/* FC1 words. A run = cells that are consecutive in F1 and in the output and have the same number of bits per weight.
-   The runs are not a table in memory but code: nl holds in its low 16 bits the floats of the run that are left and
-   above them the number of the next run; after a run a tree of comparisons on that number moves s and x to the
-   next run (most runs start where the last one ended) and enters the loop of its kind. Both loops are in this one
-   function and keep everything in registers; the constants of the 2-bit loop are built from single bytes (oz is 0,
-   in a form that the compiler cannot fold), because every other access to memory - a table, the stack, the
-   literal pool - would push a line of F1 that is still needed out of the small data cache.
-   1-bit cells (1 = positive weight): the slots of a cell are numbered row * 26 + a (a = pair of units);
-   16 slots make a word: bit 31-k = high unit of the pair, bit 15-k = low unit (k = slot % 16). hs and ls collect the
-   sign bits of the high and of the low units as two streams (newest bit at bit 0); n = slots that wait for the
-   next word. A row has 26 slots: after the first 16 one word is always complete, after the rest sometimes another.
-   ls holds only the bits that wait (a word takes its bits out), so the low half of a word needs no mask; of hs
-   the word takes the low 16 bits of the shifted stream.
-   The first 13 words of a cell go to FA, the others to FB.
-   The sign bits of a group of slots are gathered without a shift of the stream: SB is the top byte of a weight,
-   sign-extended, so SB >> (31 - p) has the bits p .. 0 set for a negative weight and is 0 otherwise (the 7 other
-   bits of the byte are shifted out, p <= 15). The XOR of these values over the group holds at bit i the parity of
-   the signs at the positions >= i, and g ^ (g >> 1) is the sign of every position.
+/* FC1 words (buffer layout 4). FC1 reads only part of the inputs: per pooled cell a mask says which of its 16 channels
+   (F1 rows) are in use; the others count as 0 and are neither read nor sent. Channels 0-7 of a cell go to FA, 8-15 to FB,
+   each as one stream in the order of F1.
+   The list of the cells is not a table in memory but code (f1_cell): a tree of comparisons on the number of the cell
+   gives its word: bit 31: 0, bits 30-23: channels 0-7, bits 22-15: channels 8-15 (first channel at the top), bit 14:
+   1 (the mark), bit 13: 1-bit cell, bits 12-9: unused cells before it, bits 8-1: the number of the next cell, bit 0: 1.
+   The masks are built from single bytes, and the loops below keep everything in registers: every other access to
+   memory - a table, the stack, the literal pool - would push a line of F1 that is still needed out of the small
+   data cache.
+   m: bit 31: 0, bits 30-23 = the inputs of the half that are left, then a mark bit, the other half (first half
+   only) and the low 14 bits of the word of the cell. c = clz(m) is 1 + the number of unused inputs before the next
+   used one: the row pointer goes on by c rows (it is one row before the first input that is left), and the bit that
+   was found is shifted out. When that bit was the mark, the half is complete: only then the low 9 bits are all 0.
+   The same walk runs a second time, 2 used rows ahead (pf, pm = the word of the cell as it is: all 16 inputs and
+   the mark; the low 17 bits are all 0 when the mark was found): it only prefetches the 4 lines of its row, so that
+   exactly the rows that are read are fetched, each once and one per row that is packed. After the last cell it goes
+   on over rows that are not read. In 1-bit cells, whose rows take less time, it is one row more ahead.
    2-bit cells: one F1 row (64 floats = the weights of one input, 256 bytes) per iteration, 16 units -> one word,
-   first unit in the top bits.
-   X = 0xC0000000 - T: the top two bits of bits + X are (sign clear, |w| >= T); the XOR with M turns them into the
-   code 0..3 = (weight + 3) / 2 of the weights -3, -1, +1, +3.
-   T depends on the row c of the cell: X = X0 - (d[c] << 19); ka holds d of the next 8 rows (4 bits each, rotated by
-   4 bits per row), kb those of the other half of the cell.
+   first unit in the top bits. X = 0xC0000000 - T: the top two bits of bits + X are (weight > 0, |w| >= T), the code
+   that the accelerator reads. T depends on the channel c: X = 0xC0000000 - F1_T - (d[c] << 19); ka holds 14 - d of the
+   8 channels of the half (4 bits each), rotated so that the value of the row is at the bits 22-19.
    Two codes a, b that follow each other in a word are joined first: P2 = b in the top two bits, a in the low two.
    The word is collected in v by rotation: v = rol(v, 4) | P2. After 8 pairs v holds the 16 codes rotated right by
-   two bits (the last code at the top), and FIX2 rotates them into place together with the XOR.
-   The last 4 units of 4 rows share one word (the "ring"): unit e of the high half of row c is code number
-   2 c + e from the top, of the low half 8 + 2 c + e. z holds the ring rotated in the same way: its two pairs of a
-   row enter after rotations by 20 and by 16 bits (in the first row of the four z is 0).
-   8 rows (channels) of a cell go to FA, 8 to FB.
-   Two neighbouring units are read with one 8-byte load where both are kept (a row starts at a multiple of 64 bytes).
-   The data cache holds just the 16 lines of F1 that are in use, so the loop keeps everything in registers and
-   prefetches each line 3 rows ahead. */
+   two bits (the last code at the top); a rotation by two puts them in place.
+   The last 4 units of 4 inputs share one word (the "ring"), which comes BEFORE the words of its four inputs: unit e
+   of the high half of input q is code number 2 q + e from the top, of the low half 8 + 2 q + e. z holds the ring
+   rotated: its two pairs of a row enter after rotations by 20 and by 16 bits. The low two bits of xb (the pointer of
+   the other stream, which is not used meanwhile) count the inputs of the group.
+   1-bit cells (1 = negative weight): the slots of a half are numbered input * 26 + a (a = pair of units); 16 slots
+   make a word: bit 31-k = high unit of the pair, bit 15-k = low unit (k = slot % 16). hs and ls collect the sign
+   bits of the high and of the low units as two streams (newest bit at bit 0); n = slots that wait for the next
+   word. ls holds only the bits that wait. The last word of a half is filled with zeros.
+   The sign bits of a group of slots are gathered without a shift of the stream: SB is the top byte of a weight,
+   sign-extended, so SB >> (31 - p) has the bits p .. 0 set for a negative weight and is 0 otherwise. The XOR of
+   these values over the group holds at bit i the parity of the signs at the positions >= i, and g ^ (g >> 1) is the
+   sign of every position. */
 #define P2(a, b) (((((uint32_t)(b)) + X) & 0xC0000000u) | ((((uint32_t)(a)) + X) >> 30))
-#define FIX2(v) ((M & ~(((v) << 1) | ((v) >> 31))) ^ (((v) << 2) | ((v) >> 30)))
 #define SB(k) ((uint32_t)(int32_t)b[4 * (k) + 3])
-#define P1(a, b) (((uint32_t)(b) & 0x80000000u) | ((uint32_t)(a) >> 31))
-static __attribute__((noipa, noinline, noclone, aligned(64))) void f1_w(const float *s, uint32_t *x, uint32_t nl) {
-    uint32_t ka, kb, z, M, X0, hs, ls, n;
-    for (;;) {
-        const uint32_t k = nl >> 16;
-        if (k < 31) {
-            if (k < 16) {
-                if (k < 8) {
-                    if (k < 4) {
-                        if (k < 2) {
-                            if (k < 1) {
-                                nl += 0x10400u; goto P1;       /* run 0: cells 3..3, 1 bit */
+
+/* The cells that FC1 uses, in the order in which F1 is read (a cell is the F1 rows cell*16 .. cell*16+15). oz is 0.
+   "hot": this function and the next one are placed side by side, so that they do not share lines of the
+   instruction cache (together they are about as large as that cache). The function is not inlined (it has three
+   callers) and uses few registers, so that its callers keep their values in registers across the call. */
+static __attribute__((noinline, noclone, hot, aligned(64))) uint32_t f1_cell(const uint32_t j, const uint32_t oz) {
+    uint32_t w;
+    if (j < 56) {
+        if (j < 29) {
+            if (j < 15) {
+                if (j < 7) {
+                    if (j < 4) {
+                        if (j < 2) {
+                            if (j < 1) {
+                                w = (((oz + 0xF0000000u) ^ 0x009C0000u) | 0x00004000u);       /* cell 3, 1 bit */
                             } else {
-                                nl += 0x10400u; goto R2;       /* run 1: cells 4..4, 2 bit */
+                                w = ((oz + 0xA0000000u) ^ 0x004C0000u);       /* cell 4, 2 bit */
                             }
                         } else {
-                            if (k < 3) {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 2: cells 5..5, 1 bit */
+                            if (j < 3) {
+                                w = (((oz + 0xFC000000u) ^ 0x00CF0000u) | 0x00004000u);       /* cell 5, 1 bit */
                             } else {
-                                s += 1024; x += 26; nl += 0x10400u; goto P2;       /* run 3: cells 7..7, 2 bit */
+                                w = (((oz + 0xE4000000u) ^ 0x000D0000u) | 0x00000400u);       /* cell 7, 2 bit, 1 unused cell before it */
                             }
                         }
                     } else {
-                        if (k < 6) {
-                            if (k < 5) {
-                                s += 1024; x += 26; nl += 0x10400u; goto P1;       /* run 4: cells 9..9, 1 bit */
+                        if (j < 6) {
+                            if (j < 5) {
+                                w = ((oz + 0x00CC0000u) ^ 0x00004400u);       /* cell 9, 1 bit, 1 unused cell before it */
                             } else {
-                                s += 4096; x -= 234; nl += 0x10800u; goto P1;       /* run 5: cells 14..15, 1 bit */
+                                w = (((oz + 0xCC000000u) ^ 0x00C30000u) | 0x00005000u);       /* cell 14, 1 bit, 4 unused cells before it */
                             }
                         } else {
-                            if (k < 7) {
-                                x += 13; nl += 0x10800u; goto R1;       /* run 6: cells 16..17, 1 bit */
-                            } else {
-                                x -= 13; nl += 0x10800u; goto R2;       /* run 7: cells 18..19, 2 bit */
-                            }
+                            w = (((oz + 0xFC000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 15, 1 bit */
                         }
                     }
                 } else {
-                    if (k < 12) {
-                        if (k < 10) {
-                            if (k < 9) {
-                                x -= 26; nl += 0x10400u; goto R2;       /* run 8: cells 20..20, 2 bit */
+                    if (j < 12) {
+                        if (j < 10) {
+                            if (j < 9) {
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cells 16..17, 1 bit */
                             } else {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 9: cells 21..21, 1 bit */
+                                w = ((oz + 0xF6000000u) ^ 0x00DF0000u);       /* cell 18, 2 bit */
                             }
                         } else {
-                            if (k < 11) {
-                                x -= 13; nl += 0x10400u; goto R2;       /* run 10: cells 22..22, 2 bit */
+                            if (j < 11) {
+                                w = ((oz + 0xF6000000u) ^ 0x00560000u);       /* cell 19, 2 bit */
                             } else {
-                                s += 2048; x -= 13; nl += 0x10400u; goto P1;       /* run 11: cells 25..25, 1 bit */
+                                w = ((oz + 0xA4000000u) ^ 0x00420000u);       /* cell 20, 2 bit */
                             }
                         }
                     } else {
-                        if (k < 14) {
-                            if (k < 13) {
-                                nl += 0x11000u; goto R2;       /* run 12: cells 26..29, 2 bit */
+                        if (j < 14) {
+                            if (j < 13) {
+                                w = (((oz + 0xFF000000u) ^ 0x00F30000u) | 0x00004000u);       /* cell 21, 1 bit */
                             } else {
-                                x -= 13; nl += 0x11000u; goto R2;       /* run 13: cells 30..33, 2 bit */
+                                w = ((oz + 0xC4000000u) ^ 0x00080000u);       /* cell 22, 2 bit */
                             }
                         } else {
-                            if (k < 15) {
-                                nl += 0x10400u; goto R1;       /* run 14: cells 34..34, 1 bit */
-                            } else {
-                                s += 1024; x -= 468; nl += 0x10800u; goto P1;       /* run 15: cells 36..37, 1 bit */
-                            }
+                            w = (((oz + 0xCC000000u) ^ 0x00CC0000u) | 0x00004800u);       /* cell 25, 1 bit, 2 unused cells before it */
                         }
                     }
                 }
             } else {
-                if (k < 24) {
-                    if (k < 20) {
-                        if (k < 18) {
-                            if (k < 17) {
-                                x += 13; nl += 0x10C00u; goto R2;       /* run 16: cells 38..40, 2 bit */
+                if (j < 22) {
+                    if (j < 19) {
+                        if (j < 17) {
+                            if (j < 16) {
+                                w = ((oz + 0x85000000u) ^ 0x00550000u);       /* cell 26, 2 bit */
                             } else {
-                                nl += 0x10400u; goto R1;       /* run 17: cells 41..41, 1 bit */
+                                w = ((oz + 0xAC000000u) ^ 0x005F0000u);       /* cell 27, 2 bit */
                             }
                         } else {
-                            if (k < 19) {
-                                x += 13; nl += 0x11000u; goto R2;       /* run 18: cells 42..45, 2 bit */
+                            if (j < 18) {
+                                w = ((oz + 0xA6000000u) ^ 0x00DF0000u);       /* cell 28, 2 bit */
                             } else {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 19: cells 46..46, 1 bit */
+                                w = ((oz + 0xFD000000u) ^ 0x00DF0000u);       /* cell 29, 2 bit */
                             }
                         }
                     } else {
-                        if (k < 22) {
-                            if (k < 21) {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 20: cells 47..47, 1 bit */
+                        if (j < 21) {
+                            if (j < 20) {
+                                w = ((oz + 0xF6000000u) ^ 0x00FF0000u);       /* cell 30, 2 bit */
                             } else {
-                                s += 1024; x -= 13; nl += 0x10400u; goto P1;       /* run 21: cells 49..49, 1 bit */
+                                w = ((oz + 0xF7000000u) ^ 0x007F0000u);       /* cell 31, 2 bit */
                             }
                         } else {
-                            if (k < 23) {
-                                x -= 13; nl += 0x10400u; goto R2;       /* run 22: cells 50..50, 2 bit */
-                            } else {
-                                x -= 13; nl += 0x11800u; goto R2;       /* run 23: cells 51..56, 2 bit */
-                            }
+                            w = ((oz + 0xF5000000u) ^ 0x007F0000u);       /* cell 32, 2 bit */
                         }
                     }
                 } else {
-                    if (k < 28) {
-                        if (k < 26) {
-                            if (k < 25) {
-                                x -= 13; nl += 0x10400u; goto R2;       /* run 24: cells 57..57, 2 bit */
+                    if (j < 26) {
+                        if (j < 24) {
+                            if (j < 23) {
+                                w = ((oz + 0xE5000000u) ^ 0x00CC0000u);       /* cell 33, 2 bit */
                             } else {
-                                nl += 0x10400u; goto R1;       /* run 25: cells 58..58, 1 bit */
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 34, 1 bit */
                             }
                         } else {
-                            if (k < 27) {
-                                s += 3072; x -= 390; nl += 0x10400u; goto P1;       /* run 26: cells 62..62, 1 bit */
+                            if (j < 25) {
+                                w = ((oz + 0x00C00000u) ^ 0x00004400u);       /* cell 36, 1 bit, 1 unused cell before it */
                             } else {
-                                x += 13; nl += 0x11400u; goto R2;       /* run 27: cells 63..67, 2 bit */
+                                w = (((oz + 0xFC000000u) ^ 0x00CF0000u) | 0x00004000u);       /* cell 37, 1 bit */
                             }
                         }
                     } else {
-                        if (k < 30) {
-                            if (k < 29) {
-                                nl += 0x10400u; goto R1;       /* run 28: cells 68..68, 1 bit */
+                        if (j < 28) {
+                            if (j < 27) {
+                                w = ((oz + 0xA7000000u) ^ 0x00D30000u);       /* cell 38, 2 bit */
                             } else {
-                                x += 13; nl += 0x10400u; goto R2;       /* run 29: cells 69..69, 2 bit */
+                                w = ((oz + 0xF7000000u) ^ 0x00D70000u);       /* cell 39, 2 bit */
                             }
                         } else {
-                            x -= 13; nl += 0x10400u; goto R2;       /* run 30: cells 70..70, 2 bit */
+                            w = ((oz + 0xF7000000u) ^ 0x00CF0000u);       /* cell 40, 2 bit */
                         }
                     }
                 }
             }
         } else {
-            if (k < 47) {
-                if (k < 39) {
-                    if (k < 35) {
-                        if (k < 33) {
-                            if (k < 32) {
-                                x -= 26; nl += 0x10400u; goto R2;       /* run 31: cells 71..71, 2 bit */
+            if (j < 43) {
+                if (j < 36) {
+                    if (j < 33) {
+                        if (j < 31) {
+                            if (j < 30) {
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 41, 1 bit */
                             } else {
-                                s += 1024; x -= 13; nl += 0x10400u; goto P2;       /* run 32: cells 73..73, 2 bit */
+                                w = ((oz + 0xFF000000u) ^ 0x00DF0000u);       /* cell 42, 2 bit */
                             }
                         } else {
-                            if (k < 34) {
-                                x -= 13; nl += 0x10400u; goto R2;       /* run 33: cells 74..74, 2 bit */
+                            if (j < 32) {
+                                w = ((oz + 0xEF000000u) ^ 0x007F0000u);       /* cell 43, 2 bit */
                             } else {
-                                nl += 0x10400u; goto R1;       /* run 34: cells 75..75, 1 bit */
+                                w = ((oz + 0xF7000000u) ^ 0x007D0000u);       /* cell 44, 2 bit */
                             }
                         }
                     } else {
-                        if (k < 37) {
-                            if (k < 36) {
-                                x += 13; nl += 0x10400u; goto R1;       /* run 35: cells 76..76, 1 bit */
+                        if (j < 35) {
+                            if (j < 34) {
+                                w = ((oz + 0xF5000000u) ^ 0x004D0000u);       /* cell 45, 2 bit */
                             } else {
-                                x += 13; nl += 0x11800u; goto R2;       /* run 36: cells 77..82, 2 bit */
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 46, 1 bit */
                             }
                         } else {
-                            if (k < 38) {
-                                s += 1024; x -= 494; nl += 0x10400u; goto P1;       /* run 37: cells 84..84, 1 bit */
-                            } else {
-                                x += 13; nl += 0x10400u; goto R1;       /* run 38: cells 85..85, 1 bit */
-                            }
+                            w = (((oz + 0xCF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 47, 1 bit */
                         }
                     }
                 } else {
-                    if (k < 43) {
-                        if (k < 41) {
-                            if (k < 40) {
-                                x += 13; nl += 0x10400u; goto R2;       /* run 39: cells 86..86, 2 bit */
+                    if (j < 40) {
+                        if (j < 38) {
+                            if (j < 37) {
+                                w = (((oz + 0xFC000000u) ^ 0x00FF0000u) | 0x00004400u);       /* cell 49, 1 bit, 1 unused cell before it */
                             } else {
-                                x -= 13; nl += 0x10400u; goto R2;       /* run 40: cells 87..87, 2 bit */
+                                w = ((oz + 0xB6000000u) ^ 0x005F0000u);       /* cell 50, 2 bit */
                             }
                         } else {
-                            if (k < 42) {
-                                x -= 13; nl += 0x11800u; goto R2;       /* run 41: cells 88..93, 2 bit */
+                            if (j < 39) {
+                                w = ((oz + 0xFF000000u) ^ 0x00DF0000u);       /* cell 51, 2 bit */
                             } else {
-                                nl += 0x10400u; goto R1;       /* run 42: cells 94..94, 1 bit */
+                                w = ((oz + 0xFF000000u) ^ 0x00FF0000u);       /* cell 52, 2 bit */
                             }
                         }
                     } else {
-                        if (k < 45) {
-                            if (k < 44) {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 43: cells 95..95, 1 bit */
+                        if (j < 42) {
+                            if (j < 41) {
+                                w = ((oz + 0xEF000000u) ^ 0x00FD0000u);       /* cell 53, 2 bit */
                             } else {
-                                s += 1024; x -= 13; nl += 0x10800u; goto P1;       /* run 44: cells 97..98, 1 bit */
+                                w = ((oz + 0xFF000000u) ^ 0x00DE0000u);       /* cell 54, 2 bit */
                             }
                         } else {
-                            if (k < 46) {
-                                nl += 0x11800u; goto R2;       /* run 45: cells 99..104, 2 bit */
-                            } else {
-                                nl += 0x10800u; goto R1;       /* run 46: cells 105..106, 1 bit */
-                            }
+                            w = ((oz + 0xF7000000u) ^ 0x00FF0000u);       /* cell 55, 2 bit */
                         }
                     }
                 }
             } else {
-                if (k < 55) {
-                    if (k < 51) {
-                        if (k < 49) {
-                            if (k < 48) {
-                                s += 2048; x -= 403; nl += 0x10800u; goto P1;       /* run 47: cells 109..110, 1 bit */
+                if (j < 50) {
+                    if (j < 47) {
+                        if (j < 45) {
+                            if (j < 44) {
+                                w = ((oz + 0xF7000000u) ^ 0x00DF0000u);       /* cell 56, 2 bit */
                             } else {
-                                x += 13; nl += 0x11800u; goto R2;       /* run 48: cells 111..116, 2 bit */
+                                w = ((oz + 0xE7000000u) ^ 0x00DF0000u);       /* cell 57, 2 bit */
                             }
                         } else {
-                            if (k < 50) {
-                                x -= 13; nl += 0x10800u; goto R1;       /* run 49: cells 117..118, 1 bit */
+                            if (j < 46) {
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 58, 1 bit */
                             } else {
-                                s += 3072; x -= 13; nl += 0x10400u; goto P1;       /* run 50: cells 122..122, 1 bit */
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004C00u);       /* cell 62, 1 bit, 3 unused cells before it */
                             }
                         }
                     } else {
-                        if (k < 53) {
-                            if (k < 52) {
-                                nl += 0x10400u; goto R2;       /* run 51: cells 123..123, 2 bit */
+                        if (j < 49) {
+                            if (j < 48) {
+                                w = ((oz + 0x9F000000u) ^ 0x00DF0000u);       /* cell 63, 2 bit */
                             } else {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 52: cells 124..124, 1 bit */
+                                w = ((oz + 0xF7000000u) ^ 0x00FF0000u);       /* cell 64, 2 bit */
                             }
                         } else {
-                            if (k < 54) {
-                                nl += 0x10800u; goto R2;       /* run 53: cells 125..126, 2 bit */
-                            } else {
-                                x -= 26; nl += 0x10400u; goto R1;       /* run 54: cells 127..127, 1 bit */
-                            }
+                            w = ((oz + 0xF7000000u) ^ 0x00DE0000u);       /* cell 65, 2 bit */
                         }
                     }
                 } else {
-                    if (k < 59) {
-                        if (k < 57) {
-                            if (k < 56) {
-                                x -= 13; nl += 0x10800u; goto R1;       /* run 55: cells 128..129, 1 bit */
+                    if (j < 53) {
+                        if (j < 52) {
+                            if (j < 51) {
+                                w = ((oz + 0xEF000000u) ^ 0x00FF0000u);       /* cell 66, 2 bit */
                             } else {
-                                x -= 13; nl += 0x10400u; goto R1;       /* run 56: cells 130..130, 1 bit */
+                                w = ((oz + 0xF7000000u) ^ 0x00DF0000u);       /* cell 67, 2 bit */
                             }
                         } else {
-                            if (k < 58) {
-                                s += 3072; x -= 234; nl += 0x10400u; goto P1;       /* run 57: cells 134..134, 1 bit */
-                            } else {
-                                x += 13; nl += 0x10800u; goto R1;       /* run 58: cells 135..136, 1 bit */
-                            }
+                            w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 68, 1 bit */
                         }
                     } else {
-                        if (k < 61) {
-                            if (k < 60) {
-                                x += 13; nl += 0x10400u; goto R2;       /* run 59: cells 137..137, 2 bit */
+                        if (j < 55) {
+                            if (j < 54) {
+                                w = ((oz + 0xF7000000u) ^ 0x00CA0000u);       /* cell 69, 2 bit */
                             } else {
-                                s += 2048; x += 26; nl += 0x10400u; goto P1;       /* run 60: cells 140..140, 1 bit */
+                                w = ((oz + 0x65000000u) ^ 0x00450000u);       /* cell 70, 2 bit */
                             }
                         } else {
-                            return;
+                            w = ((oz + 0xD5000000u) ^ 0x004F0000u);       /* cell 71, 2 bit */
                         }
                     }
                 }
             }
         }
-P2:
-        __builtin_prefetch((const char *)s + 0);
-        __builtin_prefetch((const char *)s + 64);
-        __builtin_prefetch((const char *)s + 128);
-        __builtin_prefetch((const char *)s + 192);
-        __builtin_prefetch((const char *)s + 256);
-        __builtin_prefetch((const char *)s + 320);
-        __builtin_prefetch((const char *)s + 384);
-        __builtin_prefetch((const char *)s + 448);
-        __builtin_prefetch((const char *)s + 512);
-        __builtin_prefetch((const char *)s + 576);
-        __builtin_prefetch((const char *)s + 640);
-        __builtin_prefetch((const char *)s + 704);
-        __builtin_prefetch((const char *)s + 768);
-        __builtin_prefetch((const char *)s + 832);
-        __builtin_prefetch((const char *)s + 896);
-        __builtin_prefetch((const char *)s + 960);
-R2:
-        {
-            const uint32_t oz = (uint32_t)(uintptr_t)s & 3u;      /* 0: a float is at a multiple of 4 */
-            M = 0x55555555u;
-            X0 = 0xC0000000u - F1_T;
-            ka = ((((oz + 0x01000000u) ^ 0x00130000u) | 0x00007100u) + 0x000000A1u)       /* F1_DA */;
-            kb = ((((oz + 0xD7000000u) ^ 0x00B00000u) | 0x00006D00u) + 0x0000003Bu)       /* F1_DB */;
-            z = 0;
+    } else {
+        if (j < 85) {
+            if (j < 71) {
+                if (j < 64) {
+                    if (j < 61) {
+                        if (j < 58) {
+                            if (j < 57) {
+                                w = (((oz + 0xFB000000u) ^ 0x00840000u) | 0x00000400u);       /* cell 73, 2 bit, 1 unused cell before it */
+                            } else {
+                                w = ((oz + 0xF3000000u) ^ 0x008F0000u);       /* cell 74, 2 bit */
+                            }
+                        } else {
+                            if (j < 60) {
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cells 75..76, 1 bit */
+                            } else {
+                                w = ((oz + 0xFE000000u) ^ 0x00DF0000u);       /* cell 77, 2 bit */
+                            }
+                        }
+                    } else {
+                        if (j < 63) {
+                            if (j < 62) {
+                                w = ((oz + 0xF6000000u) ^ 0x00EF0000u);       /* cell 78, 2 bit */
+                            } else {
+                                w = ((oz + 0xEF000000u) ^ 0x00FF0000u);       /* cell 79, 2 bit */
+                            }
+                        } else {
+                            w = ((oz + 0xE7000000u) ^ 0x00DF0000u);       /* cell 80, 2 bit */
+                        }
+                    }
+                } else {
+                    if (j < 68) {
+                        if (j < 66) {
+                            if (j < 65) {
+                                w = ((oz + 0xF6000000u) ^ 0x005A0000u);       /* cell 81, 2 bit */
+                            } else {
+                                w = ((oz + 0xC6000000u) ^ 0x00420000u);       /* cell 82, 2 bit */
+                            }
+                        } else {
+                            if (j < 67) {
+                                w = (((oz + 0x3C000000u) ^ 0x005F0000u) | 0x00004400u);       /* cell 84, 1 bit, 1 unused cell before it */
+                            } else {
+                                w = (((oz + 0xF3000000u) ^ 0x003F0000u) | 0x00004000u);       /* cell 85, 1 bit */
+                            }
+                        }
+                    } else {
+                        if (j < 70) {
+                            if (j < 69) {
+                                w = ((oz + 0xE4000000u) ^ 0x00530000u);       /* cell 86, 2 bit */
+                            } else {
+                                w = ((oz + 0xDF000000u) ^ 0x00D70000u);       /* cell 87, 2 bit */
+                            }
+                        } else {
+                            w = ((oz + 0xFF000000u) ^ 0x00FF0000u);       /* cell 88, 2 bit */
+                        }
+                    }
+                }
+            } else {
+                if (j < 78) {
+                    if (j < 75) {
+                        if (j < 73) {
+                            if (j < 72) {
+                                w = ((oz + 0xFE000000u) ^ 0x00DF0000u);       /* cell 89, 2 bit */
+                            } else {
+                                w = ((oz + 0xE7000000u) ^ 0x00DE0000u);       /* cell 90, 2 bit */
+                            }
+                        } else {
+                            if (j < 74) {
+                                w = ((oz + 0xCF000000u) ^ 0x00DC0000u);       /* cell 91, 2 bit */
+                            } else {
+                                w = ((oz + 0xE7000000u) ^ 0x005B0000u);       /* cell 92, 2 bit */
+                            }
+                        }
+                    } else {
+                        if (j < 77) {
+                            if (j < 76) {
+                                w = ((oz + 0xA4000000u) ^ 0x004D0000u);       /* cell 93, 2 bit */
+                            } else {
+                                w = (((oz + 0x0F000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 94, 1 bit */
+                            }
+                        } else {
+                            w = (((oz + 0xCC000000u) ^ 0x003F0000u) | 0x00004000u);       /* cell 95, 1 bit */
+                        }
+                    }
+                } else {
+                    if (j < 82) {
+                        if (j < 80) {
+                            if (j < 79) {
+                                w = (((oz + 0xFF000000u) ^ 0x00FF0000u) | 0x00004400u);       /* cell 97, 1 bit, 1 unused cell before it */
+                            } else {
+                                w = (((oz + 0xCF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 98, 1 bit */
+                            }
+                        } else {
+                            if (j < 81) {
+                                w = ((oz + 0xE7000000u) ^ 0x00D70000u);       /* cell 99, 2 bit */
+                            } else {
+                                w = ((oz + 0xB7000000u) ^ 0x00DF0000u);       /* cell 100, 2 bit */
+                            }
+                        }
+                    } else {
+                        if (j < 84) {
+                            if (j < 83) {
+                                w = ((oz + 0xFF000000u) ^ 0x00CF0000u);       /* cell 101, 2 bit */
+                            } else {
+                                w = ((oz + 0xE7000000u) ^ 0x00D70000u);       /* cell 102, 2 bit */
+                            }
+                        } else {
+                            w = ((oz + 0xD7000000u) ^ 0x007F0000u);       /* cell 103, 2 bit */
+                        }
+                    }
+                }
+            }
+        } else {
+            if (j < 99) {
+                if (j < 92) {
+                    if (j < 89) {
+                        if (j < 87) {
+                            if (j < 86) {
+                                w = ((oz + 0xC7000000u) ^ 0x00DF0000u);       /* cell 104, 2 bit */
+                            } else {
+                                w = (((oz + 0xFF000000u) ^ 0x00CF0000u) | 0x00004000u);       /* cell 105, 1 bit */
+                            }
+                        } else {
+                            if (j < 88) {
+                                w = (((oz + 0xCF000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 106, 1 bit */
+                            } else {
+                                w = (((oz + 0xF0000000u) ^ 0x00CF0000u) | 0x00004800u);       /* cell 109, 1 bit, 2 unused cells before it */
+                            }
+                        }
+                    } else {
+                        if (j < 91) {
+                            if (j < 90) {
+                                w = (((oz + 0xCC000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 110, 1 bit */
+                            } else {
+                                w = ((oz + 0xF5000000u) ^ 0x007D0000u);       /* cell 111, 2 bit */
+                            }
+                        } else {
+                            w = ((oz + 0xCF000000u) ^ 0x00D60000u);       /* cell 112, 2 bit */
+                        }
+                    }
+                } else {
+                    if (j < 96) {
+                        if (j < 94) {
+                            if (j < 93) {
+                                w = ((oz + 0x67000000u) ^ 0x007F0000u);       /* cell 113, 2 bit */
+                            } else {
+                                w = ((oz + 0xEF000000u) ^ 0x009F0000u);       /* cell 114, 2 bit */
+                            }
+                        } else {
+                            if (j < 95) {
+                                w = ((oz + 0xC7000000u) ^ 0x00550000u);       /* cell 115, 2 bit */
+                            } else {
+                                w = ((oz + 0xD6000000u) ^ 0x00490000u);       /* cell 116, 2 bit */
+                            }
+                        }
+                    } else {
+                        if (j < 98) {
+                            if (j < 97) {
+                                w = (((oz + 0xFC000000u) ^ 0x006F0000u) | 0x00004000u);       /* cell 117, 1 bit */
+                            } else {
+                                w = (((oz + 0xCC000000u) ^ 0x003F0000u) | 0x00004000u);       /* cell 118, 1 bit */
+                            }
+                        } else {
+                            w = (((oz + 0xFC000000u) ^ 0x00CF0000u) | 0x00004C00u);       /* cell 122, 1 bit, 3 unused cells before it */
+                        }
+                    }
+                }
+            } else {
+                if (j < 106) {
+                    if (j < 103) {
+                        if (j < 101) {
+                            if (j < 100) {
+                                w = ((oz + 0xED000000u) ^ 0x001E0000u);       /* cell 123, 2 bit */
+                            } else {
+                                w = (((oz + 0xFC000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 124, 1 bit */
+                            }
+                        } else {
+                            if (j < 102) {
+                                w = ((oz + 0xF5000000u) ^ 0x005F0000u);       /* cell 125, 2 bit */
+                            } else {
+                                w = ((oz + 0xF6000000u) ^ 0x005D0000u);       /* cell 126, 2 bit */
+                            }
+                        }
+                    } else {
+                        if (j < 105) {
+                            if (j < 104) {
+                                w = (((oz + 0xFF000000u) ^ 0x00FC0000u) | 0x00004000u);       /* cell 127, 1 bit */
+                            } else {
+                                w = (((oz + 0xFC000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cell 128, 1 bit */
+                            }
+                        } else {
+                            w = (((oz + 0xCC000000u) ^ 0x00CC0000u) | 0x00004000u);       /* cell 129, 1 bit */
+                        }
+                    }
+                } else {
+                    if (j < 110) {
+                        if (j < 108) {
+                            if (j < 107) {
+                                w = (((oz + 0xCC000000u) ^ 0x000F0000u) | 0x00004000u);       /* cell 130, 1 bit */
+                            } else {
+                                w = (((oz + 0x3F000000u) ^ 0x000F0000u) | 0x00004C00u);       /* cell 134, 1 bit, 3 unused cells before it */
+                            }
+                        } else {
+                            w = (((oz + 0xFC000000u) ^ 0x00FF0000u) | 0x00004000u);       /* cells 135..136, 1 bit */
+                        }
+                    } else {
+                        if (j < 112) {
+                            if (j < 111) {
+                                w = ((oz + 0x25000000u) ^ 0x005F0000u);       /* cell 137, 2 bit */
+                            } else {
+                                w = (((oz + 0x3C000000u) ^ 0x00FF0000u) | 0x00004800u);       /* cell 140, 1 bit, 2 unused cells before it */
+                            }
+                        } else {
+                            w = ((oz + 0xFF000000u) ^ 0x00FF0000u);       /* past the last cell: only the prefetch comes here */
+                        }
+                    }
+                }
+            }
         }
-    do {
-        const uint32_t X = X0 - ((ka & 15) << 19);
-        uint32_t v, p, u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u15, u17, u18, u19, u20, u21, u22, u23, u24, u25, u28, u29, u30, u31, u32, u33, u34, u35, u36, u37, u39, u40, u41, u42, u43, u44, u45, u46, u47, u49, u50, u51, u53, u54, u56, u57, u59, u61, u62;
-        ka = (ka >> 4) | (ka << 28);
-        __builtin_prefetch((const char *)s + 1024);
-        u0 = fb(s + 0);
-        u1 = fb(s + 1);
-        v = P2(u0, u1);
-        u2 = fb(s + 2);
-        u3 = fb(s + 3);
-        p = P2(u2, u3); v = p | ((v << 4) | (v >> 28));
-        u4 = fb(s + 4);
-        u5 = fb(s + 5);
-        p = P2(u4, u5); v = p | ((v << 4) | (v >> 28));
-        u6 = fb(s + 6);
-        u7 = fb(s + 7);
-        p = P2(u6, u7); v = p | ((v << 4) | (v >> 28));
-        u8 = fb(s + 8);
-        u9 = fb(s + 9);
-        p = P2(u8, u9); v = p | ((v << 4) | (v >> 28));
-        u10 = fb(s + 10);
-        u11 = fb(s + 11);
-        p = P2(u10, u11); v = p | ((v << 4) | (v >> 28));
-        __builtin_prefetch((const char *)s + 1088);
-        u12 = fb(s + 12);
-        u15 = fb(s + 15);
-        p = P2(u12, u15); v = p | ((v << 4) | (v >> 28));
-        u17 = fb(s + 17);
-        u18 = fb(s + 18);
-        p = P2(u17, u18); v = p | ((v << 4) | (v >> 28));
-        x[0] = FIX2(v);
-        u19 = fb(s + 19);
-        u20 = fb(s + 20);
-        v = P2(u19, u20);
-        u21 = fb(s + 21);
-        u22 = fb(s + 22);
-        p = P2(u21, u22); v = p | ((v << 4) | (v >> 28));
-        u23 = fb(s + 23);
-        u24 = fb(s + 24);
-        p = P2(u23, u24); v = p | ((v << 4) | (v >> 28));
-        u25 = fb(s + 25);
-        u28 = fb(s + 28);
-        p = P2(u25, u28); v = p | ((v << 4) | (v >> 28));
-        u29 = fb(s + 29);
-        u30 = fb(s + 30);
-        p = P2(u29, u30); v = p | ((v << 4) | (v >> 28));
-        __builtin_prefetch((const char *)s + 1152);
-        u31 = fb(s + 31);
-        u32 = fb(s + 32);
-        p = P2(u31, u32); v = p | ((v << 4) | (v >> 28));
-        u33 = fb(s + 33);
-        u34 = fb(s + 34);
-        p = P2(u33, u34); v = p | ((v << 4) | (v >> 28));
-        u35 = fb(s + 35);
-        u36 = fb(s + 36);
-        p = P2(u35, u36); v = p | ((v << 4) | (v >> 28));
-        x[1] = FIX2(v);
-        u37 = fb(s + 37);
-        u39 = fb(s + 39);
-        v = P2(u37, u39);
-        u40 = fb(s + 40);
-        u41 = fb(s + 41);
-        p = P2(u40, u41); v = p | ((v << 4) | (v >> 28));
-        u42 = fb(s + 42);
-        u43 = fb(s + 43);
-        p = P2(u42, u43); v = p | ((v << 4) | (v >> 28));
-        u44 = fb(s + 44);
-        u45 = fb(s + 45);
-        p = P2(u44, u45); v = p | ((v << 4) | (v >> 28));
-        __builtin_prefetch((const char *)s + 1216);
-        u46 = fb(s + 46);
-        u47 = fb(s + 47);
-        p = P2(u46, u47); v = p | ((v << 4) | (v >> 28));
-        u49 = fb(s + 49);
-        u50 = fb(s + 50);
-        p = P2(u49, u50); v = p | ((v << 4) | (v >> 28));
-        u51 = fb(s + 51);
-        u53 = fb(s + 53);
-        p = P2(u51, u53); v = p | ((v << 4) | (v >> 28));
-        u54 = fb(s + 54);
-        u56 = fb(s + 56);
-        p = P2(u54, u56); v = p | ((v << 4) | (v >> 28));
-        x[2] = FIX2(v);
-        u57 = fb(s + 57);
-        u59 = fb(s + 59);
-        p = P2(u57, u59); z = p | ((z << 20) | (z >> 12));
-        u61 = fb(s + 61);
-        u62 = fb(s + 62);
-        p = P2(u61, u62); z = p | ((z << 16) | (z >> 16));
-        s += 64; nl -= 64; x += 3;
-        if ((nl & 192) == 0) {                       /* 4 rows: the ring word is complete */
-            *x++ = FIX2(z); z = 0;
-            if ((nl & 448) == 0) { { uint32_t t = ka; ka = kb; kb = t; } if (nl & 512) x += F1_SKIP2; else x -= F1_SKIP2; }         /* 8 rows: FA -> FB of the cell, FB -> FA of the next cell */
-        }
-    } while ((uint16_t)nl != 0);
-        continue;
-P1:
-        __builtin_prefetch((const char *)s + 0);
-        __builtin_prefetch((const char *)s + 64);
-        __builtin_prefetch((const char *)s + 128);
-        __builtin_prefetch((const char *)s + 192);
-        __builtin_prefetch((const char *)s + 256);
-        __builtin_prefetch((const char *)s + 320);
-        __builtin_prefetch((const char *)s + 384);
-        __builtin_prefetch((const char *)s + 448);
-        __builtin_prefetch((const char *)s + 512);
-        __builtin_prefetch((const char *)s + 576);
-        __builtin_prefetch((const char *)s + 640);
-        __builtin_prefetch((const char *)s + 704);
-        __builtin_prefetch((const char *)s + 768);
-        __builtin_prefetch((const char *)s + 832);
-        __builtin_prefetch((const char *)s + 896);
-        __builtin_prefetch((const char *)s + 960);
-R1:
-        hs = 0; ls = 0; n = 0;
-    do {
-        const signed char *b = (const signed char *)s;
-        uint32_t g, h, t, u;
-        __builtin_prefetch((const char *)s + 1024);
-        g = SB(0) >> 16;
-        g ^= SB(1) >> 17;
-        g ^= SB(2) >> 18;
-        g ^= SB(3) >> 19;
-        g ^= SB(4) >> 20;
-        g ^= SB(5) >> 21;
-        g ^= SB(6) >> 22;
-        g ^= SB(7) >> 23;
-        h = SB(8) >> 16;
-        h ^= SB(9) >> 17;
-        h ^= SB(10) >> 18;
-        h ^= SB(11) >> 19;
-        h ^= SB(12) >> 20;
-        h ^= SB(15) >> 21;
-        h ^= SB(17) >> 22;
-        h ^= SB(18) >> 23;
-        __builtin_prefetch((const char *)s + 1088);
-        g ^= SB(19) >> 24;
-        g ^= SB(20) >> 25;
-        g ^= SB(21) >> 26;
-        g ^= SB(22) >> 27;
-        g ^= SB(23) >> 28;
-        g ^= SB(24) >> 29;
-        g ^= SB(25) >> 30;
-        g ^= SB(28) >> 31;
-        h ^= SB(29) >> 24;
-        h ^= SB(30) >> 25;
-        h ^= SB(31) >> 26;
-        h ^= SB(32) >> 27;
-        h ^= SB(33) >> 28;
-        h ^= SB(34) >> 29;
-        h ^= SB(35) >> 30;
-        h ^= SB(36) >> 31;
-        hs = (hs << 16) | (g ^ (g >> 1)); ls = (ls << 16) | (h ^ (h >> 1));
-        t = hs >> n; u = ls >> n; *x++ = ~((t << 16) | u); ls ^= u << n;                   /* 16 slots since the start of the row: one word is complete */
-        __builtin_prefetch((const char *)s + 1152);
-        g = SB(37) >> 22;
-        g ^= SB(39) >> 23;
-        g ^= SB(40) >> 24;
-        g ^= SB(41) >> 25;
-        g ^= SB(42) >> 26;
-        g ^= SB(43) >> 27;
-        g ^= SB(44) >> 28;
-        g ^= SB(45) >> 29;
-        h = SB(46) >> 22;
-        h ^= SB(47) >> 23;
-        h ^= SB(49) >> 24;
-        h ^= SB(50) >> 25;
-        h ^= SB(51) >> 26;
-        __builtin_prefetch((const char *)s + 1216);
-        h ^= SB(53) >> 27;
-        h ^= SB(54) >> 28;
-        h ^= SB(56) >> 29;
-        h ^= SB(61) >> 30;
-        h ^= SB(62) >> 31;
-        g ^= SB(57) >> 30;
-        g ^= SB(59) >> 31;
-        hs = (hs << 10) | (g ^ (g >> 1)); ls = (ls << 10) | (h ^ (h >> 1));
-        n += 10;                                            /* 10 more slots */
-        if (n >= 16) { n -= 16; t = hs >> n; u = ls >> n; *x++ = ~((t << 16) | u); ls ^= u << n; }
-        s += 64; nl -= 64;
-        if ((nl & 448) == 0) { if (nl & 512) x += F1_SKIP1; else x -= F1_SKIP1; }   /* 8 rows: FA -> FB, FB -> next FA */
-    } while ((uint16_t)nl != 0);
     }
+    return (w >> 1) + 2 * j + 0x4003u;                            /* the mark, the number of the next cell, the 1 at the bottom */
 }
 
-/* The cells that FC1 uses are the runs above, in the order in which F1 is read. A cell is the F1 rows
-   cell*16 .. cell*16+15; its words start at F1A / F1B + the first word of the run (+ 52 per 2-bit cell and
-   + 26 per 1-bit cell inside a run). */
+#define F1_OZ (0u - ((uint32_t)(uintptr_t)s & 3u))               /* 0 (a float is at a multiple of 4), not known to the compiler */
+/* the prefetch goes on to its next row */
+#define F1_PF \
+    for (;;) { \
+        const uint32_t c = (uint32_t)__builtin_clz(pm); \
+        pf += c << 8; pm = (pm << c) & 0x7FFFFFFFu; \
+        if ((pm << 15) != 0) break;                               /* an input */ \
+        pm = f1_cell((pm >> 18) & 255u, F1_OZ);                   /* the mark: on to the next cell */ \
+        pf += (pm & 0x1E00u) << 3; pf -= 256;                     /* one row before it */ \
+    }
+static __attribute__((noipa, noinline, noclone, hot)) void f1_w(const float *s, uint32_t *xa, uint32_t *xb) {
+    const char *pf = (const char *)s - 256;
+    uint32_t pm = 0x40000000u, m, j = 0;                          /* as if it came to the mark of a cell before the first one */
+    uint32_t k = 2;                                                /* rows that the prefetch goes ahead now */
+    do {
+        m = f1_cell(j, F1_OZ);
+        s += (m & 0x1E00u) << 1; s -= 64;                         /* one row before the cell */
+        m = m + 0x003FC000u - ((m >> 1) & 0x003FC000u);           /* m of the first half: the inputs 8..15 one bit lower, the mark above them */
+        if ((m & 0x2000u) != 0 && ((uintptr_t)pf & 1) == 0) {     /* a 1-bit cell: its rows take less time, the prefetch goes one row more ahead */
+            k += 1; pf += 1;                                      /* bit 0 of pf: it is one row more ahead */
+        }
+        for (; k != 0; k--) {
+            F1_PF
+            __builtin_prefetch(pf); __builtin_prefetch(pf + 64); __builtin_prefetch(pf + 128); __builtin_prefetch(pf + 192);
+        }
+        if ((m & 0x2000u) == 0) {                                 /* a 2-bit cell */
+            uint32_t z, ka;
+            if (((uintptr_t)pf & 1) != 0) {                       /* the prefetch is one row more ahead than here: it stays for one row */
+                pf -= 257; pm = (pm >> 1) | 0x40000000u;          /* (its next step finds the same row again) */
+            }
+            { const uint32_t oz = F1_OZ; ka = ((((oz + 0xB6000000u) ^ 0x00760000u) | 0x0000F500u) + 0x000000C6u); }       /* 14 - d of the channels 0..7 (F1_DA) */
+            for (;;) {
+                z = 0;
+                xa++;                                             /* the ring word of the first four inputs */
+                for (;;) {
+                    const uint32_t c = (uint32_t)__builtin_clz(m);    /* 1 + the inputs that FC1 does not use, before the next one that it uses */
+                    const uint32_t r = (4 * c) & 31;
+                    s += c << 6;
+                    ka = (ka >> r) | (ka << ((0u - r) & 31));
+                    m = (m << c) & 0x7FFFFFFFu;
+                    if ((m << 23) == 0) break;                    /* that was the mark behind the 8 inputs: the half is complete */
+                    F1_PF
+                    const uint32_t X = (ka & 0x00780000u) + 0x82680000u;      /* 0xC0000000 - F1_T - (d << 19), with 14 - d in ka */
+                    uint32_t v, p, u0, u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u15, u17, u18, u19, u20, u21, u22, u23, u24, u25, u28, u29, u30, u31, u32, u33, u34, u35, u36, u37, u39, u40, u41, u42, u43, u44, u45, u46, u47, u49, u50, u51, u53, u54, u56, u57, u59, u61, u62;
+                    __builtin_prefetch(pf + 0);
+                    u0 = fb(s + 0);
+                    u1 = fb(s + 1);
+                    v = P2(u0, u1);
+                    u2 = fb(s + 2);
+                    u3 = fb(s + 3);
+                    p = P2(u2, u3); v = p | ((v << 4) | (v >> 28));
+                    u4 = fb(s + 4);
+                    u5 = fb(s + 5);
+                    p = P2(u4, u5); v = p | ((v << 4) | (v >> 28));
+                    u6 = fb(s + 6);
+                    u7 = fb(s + 7);
+                    p = P2(u6, u7); v = p | ((v << 4) | (v >> 28));
+                    u8 = fb(s + 8);
+                    u9 = fb(s + 9);
+                    p = P2(u8, u9); v = p | ((v << 4) | (v >> 28));
+                    u10 = fb(s + 10);
+                    u11 = fb(s + 11);
+                    p = P2(u10, u11); v = p | ((v << 4) | (v >> 28));
+                    __builtin_prefetch(pf + 64);
+                    u12 = fb(s + 12);
+                    u15 = fb(s + 15);
+                    p = P2(u12, u15); v = p | ((v << 4) | (v >> 28));
+                    u17 = fb(s + 17);
+                    u18 = fb(s + 18);
+                    p = P2(u17, u18); v = p | ((v << 4) | (v >> 28));
+                    xa[0] = (v << 2) | (v >> 30);
+                    u19 = fb(s + 19);
+                    u20 = fb(s + 20);
+                    v = P2(u19, u20);
+                    u21 = fb(s + 21);
+                    u22 = fb(s + 22);
+                    p = P2(u21, u22); v = p | ((v << 4) | (v >> 28));
+                    u23 = fb(s + 23);
+                    u24 = fb(s + 24);
+                    p = P2(u23, u24); v = p | ((v << 4) | (v >> 28));
+                    u25 = fb(s + 25);
+                    u28 = fb(s + 28);
+                    p = P2(u25, u28); v = p | ((v << 4) | (v >> 28));
+                    u29 = fb(s + 29);
+                    u30 = fb(s + 30);
+                    p = P2(u29, u30); v = p | ((v << 4) | (v >> 28));
+                    __builtin_prefetch(pf + 128);
+                    u31 = fb(s + 31);
+                    u32 = fb(s + 32);
+                    p = P2(u31, u32); v = p | ((v << 4) | (v >> 28));
+                    u33 = fb(s + 33);
+                    u34 = fb(s + 34);
+                    p = P2(u33, u34); v = p | ((v << 4) | (v >> 28));
+                    u35 = fb(s + 35);
+                    u36 = fb(s + 36);
+                    p = P2(u35, u36); v = p | ((v << 4) | (v >> 28));
+                    xa[1] = (v << 2) | (v >> 30);
+                    u37 = fb(s + 37);
+                    u39 = fb(s + 39);
+                    v = P2(u37, u39);
+                    u40 = fb(s + 40);
+                    u41 = fb(s + 41);
+                    p = P2(u40, u41); v = p | ((v << 4) | (v >> 28));
+                    u42 = fb(s + 42);
+                    u43 = fb(s + 43);
+                    p = P2(u42, u43); v = p | ((v << 4) | (v >> 28));
+                    u44 = fb(s + 44);
+                    u45 = fb(s + 45);
+                    p = P2(u44, u45); v = p | ((v << 4) | (v >> 28));
+                    __builtin_prefetch(pf + 192);
+                    u46 = fb(s + 46);
+                    u47 = fb(s + 47);
+                    p = P2(u46, u47); v = p | ((v << 4) | (v >> 28));
+                    u49 = fb(s + 49);
+                    u50 = fb(s + 50);
+                    p = P2(u49, u50); v = p | ((v << 4) | (v >> 28));
+                    u51 = fb(s + 51);
+                    u53 = fb(s + 53);
+                    p = P2(u51, u53); v = p | ((v << 4) | (v >> 28));
+                    u54 = fb(s + 54);
+                    u56 = fb(s + 56);
+                    p = P2(u54, u56); v = p | ((v << 4) | (v >> 28));
+                    xa[2] = (v << 2) | (v >> 30);
+                    u57 = fb(s + 57);
+                    u59 = fb(s + 59);
+                    p = P2(u57, u59); z = p | ((z << 20) | (z >> 12));
+                    u61 = fb(s + 61);
+                    u62 = fb(s + 62);
+                    p = P2(u61, u62); z = p | ((z << 16) | (z >> 16));
+                    xa += 3;
+                    xb = (uint32_t *)((uintptr_t)xb + 1);
+                    if (((uintptr_t)xb & 3) == 0) {               /* 4 inputs: their ring word is complete */
+                        xa[-13] = (z << 2) | (z >> 30); z = 0;
+                        xa++;                                     /* the ring word of the next four */
+                        xb--;
+                    }
+                }
+                {
+                    const uint32_t g = (uint32_t)(uintptr_t)xb & 3u;      /* inputs of the last group */
+                    if (g != 0) {
+                        const uint32_t r = 14 + 4 * g;
+                        xa[-1 - 3 * (int32_t)g] = (z >> r) | (z << (32 - r));
+                        xb = (uint32_t *)((uintptr_t)xb - g);
+                    } else {
+                        xa--;                                     /* no group was begun */
+                    }
+                }
+                { uint32_t *o = xa; xa = xb; xb = o; }             /* the other half of the cell goes to the other scratchpad */
+                if (xa < xb) break;                               /* back at FA: the cell is complete */
+                s -= 64;                                          /* one row before the input 8 */
+                m = ((m >> 23) << 23) | 0x00400000u | ((m << 9) >> 18);   /* the inputs 8..15, the mark, the low bits of the word */
+                { const uint32_t oz = F1_OZ; ka = ((((oz + 0xD9000000u) ^ 0x008A0000u) | 0x00001E00u) + 0x000000C0u); }   /* 14 - d of the channels 8..15 (F1_DB) */
+            }
+        } else {                                                  /* a 1-bit cell */
+            for (;;) {
+                uint32_t hs = 0, ls = 0;
+                for (;;) {
+                    const uint32_t c = (uint32_t)__builtin_clz(m);
+                    s += c << 6;
+                    m = (m << c) & 0x7FFFFFFFu;
+                    if ((m << 23) == 0) break;
+                    F1_PF
+                    const signed char *b = (const signed char *)s;
+                    uint32_t g, h, t, u;
+                    uint32_t n = ((uint32_t)(uintptr_t)pf >> 2) & 15u;        /* the slots that wait: kept in the bits 5-2 of pf */
+                    __builtin_prefetch(pf + 0);
+                    g = SB(0) >> 16;
+                    g ^= SB(1) >> 17;
+                    g ^= SB(2) >> 18;
+                    g ^= SB(3) >> 19;
+                    g ^= SB(4) >> 20;
+                    g ^= SB(5) >> 21;
+                    g ^= SB(6) >> 22;
+                    g ^= SB(7) >> 23;
+                    h = SB(8) >> 16;
+                    h ^= SB(9) >> 17;
+                    h ^= SB(10) >> 18;
+                    h ^= SB(11) >> 19;
+                    h ^= SB(12) >> 20;
+                    h ^= SB(15) >> 21;
+                    h ^= SB(17) >> 22;
+                    h ^= SB(18) >> 23;
+                    __builtin_prefetch(pf + 64);
+                    g ^= SB(19) >> 24;
+                    g ^= SB(20) >> 25;
+                    g ^= SB(21) >> 26;
+                    g ^= SB(22) >> 27;
+                    g ^= SB(23) >> 28;
+                    g ^= SB(24) >> 29;
+                    g ^= SB(25) >> 30;
+                    g ^= SB(28) >> 31;
+                    h ^= SB(29) >> 24;
+                    h ^= SB(30) >> 25;
+                    h ^= SB(31) >> 26;
+                    h ^= SB(32) >> 27;
+                    h ^= SB(33) >> 28;
+                    h ^= SB(34) >> 29;
+                    h ^= SB(35) >> 30;
+                    h ^= SB(36) >> 31;
+                    hs = (hs << 16) | (g ^ (g >> 1)); ls = (ls << 16) | (h ^ (h >> 1));
+                    t = hs >> n; u = ls >> n; *xa++ = (t << 16) | u; ls ^= u << n;                   /* 16 slots since the start of the row: one word is complete */
+                    __builtin_prefetch(pf + 128);
+                    g = SB(37) >> 22;
+                    g ^= SB(39) >> 23;
+                    g ^= SB(40) >> 24;
+                    g ^= SB(41) >> 25;
+                    g ^= SB(42) >> 26;
+                    g ^= SB(43) >> 27;
+                    g ^= SB(44) >> 28;
+                    g ^= SB(45) >> 29;
+                    h = SB(46) >> 22;
+                    h ^= SB(47) >> 23;
+                    h ^= SB(49) >> 24;
+                    h ^= SB(50) >> 25;
+                    h ^= SB(51) >> 26;
+                    __builtin_prefetch(pf + 192);
+                    h ^= SB(53) >> 27;
+                    h ^= SB(54) >> 28;
+                    h ^= SB(56) >> 29;
+                    h ^= SB(61) >> 30;
+                    h ^= SB(62) >> 31;
+                    g ^= SB(57) >> 30;
+                    g ^= SB(59) >> 31;
+                    hs = (hs << 10) | (g ^ (g >> 1)); ls = (ls << 10) | (h ^ (h >> 1));
+                    n += 10; pf += 40;                                            /* 10 more slots */
+                    if (n >= 16) { n -= 16; pf -= 64; t = hs >> n; u = ls >> n; *xa++ = (t << 16) | u; ls ^= u << n; }
+                }
+                {
+                    const uint32_t n = ((uint32_t)(uintptr_t)pf >> 2) & 15u;
+                    if (n != 0) { *xa++ = (hs << (32 - n)) | (ls << (16 - n)); pf -= n << 2; }      /* the slots that wait: the last word of the half */
+                }
+                { uint32_t *o = xa; xa = xb; xb = o; }
+                if (xa < xb) break;
+                s -= 64;
+                m = ((m >> 23) << 23) | 0x00400000u | ((m << 9) >> 18);
+            }
+        }
+        j = (m >> 10) & 255u;                                     /* the number of the next cell */
+    } while (j < 112);
+}
+
 static void f1(void) {
-    f1_w(F1 + 1024 * 3, F1A + 13, 0);
+    f1_w(F1 + 1024 * 3, F1A, F1B);
+    for (int i = 1763; i < 1777; i++) F1A[i] = 0;                /* padding up to NW */
+    for (int i = 1771; i < 1777; i++) F1B[i] = 0;
 }
 
 /* rnd(x) = floor(x + 0.5f), the sum rounded to float first. (double)t + 2^20 is exact, so the cast is an exact floor. */
@@ -1110,7 +1334,7 @@ static __attribute__((noinline, aligned(1024))) void rb(const uint32_t *q, float
     }
 }
 
-static uint32_t ZWB[352] __attribute__((aligned(64)));      /* words that are not in the C buffer (all 0); its size
+static uint32_t ZWB[336] __attribute__((aligned(64)));      /* words that are not in the C buffer (all 0); its size
    and the part that is used place it, and the stack behind it, in the data cache */
 #define ZW (ZWB + 0)
 
